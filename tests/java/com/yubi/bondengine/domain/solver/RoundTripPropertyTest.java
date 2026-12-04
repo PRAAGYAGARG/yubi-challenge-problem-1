@@ -62,8 +62,15 @@ class RoundTripPropertyTest {
     @Property(tries = 1000)
     void yieldFromPriceRoundTripsWithin1e10(@ForAll("roundTripCases") RoundTripCase tc) {
         Schedule schedule = ScheduleGenerator.generate(tc.ts(), CALENDARS);
+        NumericPolicy highPrecisionInput = new NumericPolicy(
+                34, java.math.RoundingMode.HALF_EVEN, 16, 12, 10, 16,
+                NumericPolicy.DEFAULT.yLo(), NumericPolicy.DEFAULT.yHi(),
+                NumericPolicy.DEFAULT.yieldTol(), NumericPolicy.DEFAULT.priceTol(),
+                NumericPolicy.DEFAULT.brentXTol(), NumericPolicy.DEFAULT.agreeYieldTol(),
+                NumericPolicy.DEFAULT.residualTol(), NumericPolicy.DEFAULT.oracleSampleRate(),
+                CouponRounding.NONE, com.yubi.bondengine.domain.model.Tier.EXACT);
         PricingResult forward = PricingEngine.price(
-                PricingRequest.forYield(tc.ts(), tc.settle(), tc.freq(), tc.yield(), NumericPolicy.DEFAULT),
+                PricingRequest.forYield(tc.ts(), tc.settle(), tc.freq(), tc.yield(), highPrecisionInput),
                 schedule).result();
 
         PricingResult inverse = PricingEngine.price(

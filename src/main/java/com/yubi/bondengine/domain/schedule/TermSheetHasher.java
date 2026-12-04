@@ -3,29 +3,19 @@ package com.yubi.bondengine.domain.schedule;
 import com.yubi.bondengine.domain.model.AmortStep;
 import com.yubi.bondengine.domain.model.RateStep;
 import com.yubi.bondengine.domain.model.TermSheet;
+import com.yubi.bondengine.domain.trace.Sha256;
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
 
 /**
  * Computes deterministic content hashes of normalised term sheets plus calendar versions (Section 6.3, 13.4).
  */
 public final class TermSheetHasher {
 
-    private static final HexFormat HEX = HexFormat.of();
-
     private TermSheetHasher() {
     }
 
     public static String sha256Hex(String utf8Text) {
-        try {
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            return HEX.formatHex(md.digest(utf8Text.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException ex) {
-            throw new IllegalStateException("SHA-256 unavailable", ex);
-        }
+        return Sha256.hex(utf8Text);
     }
 
     public static String hash(TermSheet ts, String calendarVersionHash) {

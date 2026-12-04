@@ -99,4 +99,8 @@ public final class CsvHolidayCalendar implements HolidayCalendar {
     public String versionHash() {
         return versionHash;
     }
+
+    public Set<LocalDate> holidays() {
+        return holidays;
+    }
 }
