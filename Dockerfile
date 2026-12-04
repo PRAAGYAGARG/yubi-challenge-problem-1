@@ -1,9 +1,8 @@
 FROM maven:3.9.9-eclipse-temurin-21@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e AS build
 WORKDIR /w
 COPY pom.xml ./
-RUN mvn -B -ntp -Dmaven.artifact.threads=5 -Dmaven.resolver.transport=wagon -Dmaven.wagon.http.retryHandler.count=5 -DincludeScope=runtime dependency:resolve
 COPY src ./src
-RUN mvn -B -ntp -Dmaven.artifact.threads=5 -Dmaven.resolver.transport=wagon -Dmaven.wagon.http.retryHandler.count=5 -Dmaven.test.skip=true -Djacoco.skip=true package
+RUN mvn -B -ntp -Dmaven.artifact.threads=5 -Dmaven.resolver.transport=wagon -Dmaven.wagon.http.pool=false -Dmaven.wagon.rto=15000 -Dmaven.wagon.http.retryHandler.count=5 -Dmaven.test.skip=true -Djacoco.skip=true package
 
 FROM eclipse-temurin:21-jre@sha256:6685f53f44eb3e4878625c6995e05384066e9d400df2eb18fcc7888740492ec7
 RUN useradd --system --uid 10001 --no-create-home app \
