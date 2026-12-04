@@ -100,14 +100,16 @@ class SchedulePropertyTest {
                 .flatAs((type, freq, issue, yr, dc, bdc, calId, eom) ->
                         Combinators.combine(stubShiftDays, seeds).as((shift, seed) -> {
                             Random rng = new Random(seed);
-                            LocalDate adjustedIssue = eom && shift == 0
+                            LocalDate baseIssue = eom
                                     ? issue.withDayOfMonth(issue.lengthOfMonth())
-                                    : issue;
-                            LocalDate maturity = adjustedIssue.plusYears(yr);
-                            if (eom && shift == 0) {
+                                    : (issue.getMonthValue() == 2 && issue.getDayOfMonth() == 29
+                                            ? issue.withDayOfMonth(28)
+                                            : issue);
+                            LocalDate maturity = baseIssue.plusYears(yr);
+                            if (eom) {
                                 maturity = maturity.withDayOfMonth(maturity.lengthOfMonth());
                             }
-                            LocalDate finalIssue = shift > 0 ? adjustedIssue.plusDays(shift) : adjustedIssue;
+                            LocalDate finalIssue = shift > 0 ? baseIssue.plusDays(shift) : baseIssue;
                             LocalDate finalMaturity = !maturity.isAfter(finalIssue)
                                     ? finalIssue.plusYears(2)
                                     : maturity;
