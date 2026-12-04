@@ -200,8 +200,8 @@
                         <jvmArgs>
                             <param>-Xmx1024m</param>
                         </jvmArgs>
-                        <threads>6</threads>
-                        <timeoutConstant>1500</timeoutConstant>
+                        <threads>4</threads>
+                        <timeoutConstant>4000</timeoutConstant>
                         <mutationThreshold>75</mutationThreshold>
                         <timestampedReports>false</timestampedReports>
                     </configuration>
