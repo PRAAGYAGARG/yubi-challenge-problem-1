@@ -1,0 +1,15 @@
+target/
+out/
+.git/
+.github/
+.idea/
+.vscode/
+docs/
+tests/
+scripts/
+*.md
+docker-compose.yml
+Makefile
+LICENSE
+.gitignore
+.dockerignore

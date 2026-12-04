@@ -1,0 +1,11 @@
+target/
+out/
+.jqwik-database
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.log
+.classpath
+.project
+.settings/

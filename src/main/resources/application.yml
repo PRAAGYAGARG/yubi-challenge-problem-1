@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: bond-engine
+
+bond:
+  pricing:
+    chunk-size: 64
+    max-batch-size: 10000
+    max-concurrent-batches: 4
+    batch-timeout: 30s
+  oracle:
+    default-mode: ALWAYS
+    sample-rate: 0.10
+  cache:
+    schedule:
+      max-size: 50000
+  trace:
+    persist: true
+  eval:
+    mode: full
+    output-dir: /app/out
+    seed: 20261204
+    random-portfolio-size: 1000
