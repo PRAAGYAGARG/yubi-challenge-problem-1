@@ -1,0 +1,176 @@
+package com.yubi.bondengine.application;
+
+import com.github.benmanes.caffeine.cache.Cache;
+import com.yubi.bondengine.application.port.out.OracleEventRepository;
+import com.yubi.bondengine.application.port.out.ResultEventPublisher;
+import com.yubi.bondengine.application.port.out.TraceRepository;
+import com.yubi.bondengine.domain.calendar.CalendarRegistry;
+import com.yubi.bondengine.domain.calendar.HolidayCalendar;
+import com.yubi.bondengine.domain.model.PricingRequest;
+import com.yubi.bondengine.domain.model.Schedule;
+import com.yubi.bondengine.domain.model.TermSheet;
+import com.yubi.bondengine.domain.pricing.PricingEngine;
+import com.yubi.bondengine.domain.schedule.ScheduleGenerator;
+import com.yubi.bondengine.domain.schedule.TermSheetHasher;
+import com.yubi.bondengine.domain.solver.DualSolverOracle;
+import com.yubi.bondengine.domain.solver.OracleResult;
+import com.yubi.bondengine.domain.solver.OracleVerdict;
+import com.yubi.bondengine.domain.trace.PricingRequestCodec;
+import com.yubi.bondengine.domain.trace.PricingTrace;
+import com.yubi.bondengine.domain.trace.TraceBuilder;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.DistributionSummary;
+import io.micrometer.core.instrument.MeterRegistry;
+import java.util.Objects;
+
+/**
+ * Per-request orchestration: normalise -> hash -> schedule cache -> compute -> trace -> persist -> publish (Section 5.4, 13.4).
+ */
+public class PricingService {
+
+    private final RequestNormaliser normaliser;
+    private final CalendarRegistry calendarRegistry;
+    private final Cache<String, Schedule> scheduleCache;
+    private final DualSolverOracle oracle;
+    private final TraceRepository traceRepository;
+    private final OracleEventRepository oracleEventRepository;
+    private final ResultEventPublisher resultEventPublisher;
+    private final MeterRegistry meterRegistry;
+    private final boolean persistTrace;
+
+    public PricingService(
+            RequestNormaliser normaliser,
+            CalendarRegistry calendarRegistry,
+            Cache<String, Schedule> scheduleCache,
+            DualSolverOracle oracle,
+            TraceRepository traceRepository,
+            OracleEventRepository oracleEventRepository,
+            ResultEventPublisher resultEventPublisher,
+            MeterRegistry meterRegistry,
+            boolean persistTrace) {
+        this.normaliser = Objects.requireNonNull(normaliser, "normaliser");
+        this.calendarRegistry = Objects.requireNonNull(calendarRegistry, "calendarRegistry");
+        this.scheduleCache = Objects.requireNonNull(scheduleCache, "scheduleCache");
+        this.oracle = Objects.requireNonNull(oracle, "oracle");
+        this.traceRepository = traceRepository;
+        this.oracleEventRepository = oracleEventRepository;
+        this.resultEventPublisher = resultEventPublisher;
+        this.meterRegistry = meterRegistry;
+        this.persistTrace = persistTrace;
+    }
+
+    public Schedule generateSchedule(RequestNormaliser.RawTermSheet rawTermSheet) {
+        TermSheet ts = normaliser.normaliseTermSheet(rawTermSheet);
+        return getOrBuildSchedule(ts).schedule();
+    }
+
+    public PricedResult price(RequestNormaliser.RawPricingInput rawInput) {
+        PricingRequest request = normaliser.normalise(rawInput);
+        return priceNormalised(request);
+    }
+
+    public PricedResult priceNormalised(PricingRequest request) {
+        long startNanos = System.nanoTime();
+        String inputHash = PricingRequestCodec.inputHash(request);
+        ScheduleLookup lookup = getOrBuildSchedule(request.termSheet());
+        PricingEngine.PricingOutcome outcome = PricingEngine.price(
+                request, lookup.schedule(), oracle, inputHash);
+        PricingTrace trace = TraceBuilder.build(request, outcome);
+        long latencyMicros = Math.max(0L, (System.nanoTime() - startNanos) / 1_000L);
+
+        recordOracleMetrics(outcome.oracleResult());
+        boolean tracePersisted = persistTraceAndOracleEvent(trace, outcome.oracleResult());
+        publishBestEffort(request, trace, outcome);
+
+        boolean illConditioned = outcome.oracleResult() != null && outcome.oracleResult().illConditioned();
+        return new PricedResult(
+                request,
+                outcome,
+                trace,
+                latencyMicros,
+                tracePersisted,
+                lookup.cacheHit(),
+                illConditioned);
+    }
+
+    public ScheduleLookup getOrBuildSchedule(TermSheet ts) {
+        HolidayCalendar calendar = calendarRegistry.get(ts.calendarId());
+        String key = TermSheetHasher.hash(ts, calendar.versionHash());
+        Schedule cached = scheduleCache.getIfPresent(key);
+        if (cached != null) {
+            return new ScheduleLookup(cached, true);
+        }
+        Schedule generated = ScheduleGenerator.generate(ts, calendar);
+        scheduleCache.put(key, generated);
+        return new ScheduleLookup(generated, false);
+    }
+
+    private void recordOracleMetrics(OracleResult oracleResult) {
+        if (oracleResult == null || meterRegistry == null) {
+            return;
+        }
+        Counter.builder("oracle_runs_total").register(meterRegistry).increment();
+        Counter.builder("oracle_verdict_total")
+                .tag("verdict", oracleResult.verdict().name())
+                .register(meterRegistry)
+                .increment();
+        DistributionSummary.builder("solver_iterations")
+                .tag("solver", "newton")
+                .register(meterRegistry)
+                .record(oracleResult.newton().iterations());
+        if (oracleResult.brent() != null) {
+            DistributionSummary.builder("solver_iterations")
+                    .tag("solver", "brent")
+                    .register(meterRegistry)
+                    .record(oracleResult.brent().iterations());
+        }
+    }
+
+    private boolean persistTraceAndOracleEvent(PricingTrace trace, OracleResult oracleResult) {
+        if (!persistTrace || traceRepository == null) {
+            return false;
+        }
+        try {
+            traceRepository.saveIfAbsent(trace);
+            if (oracleResult != null
+                    && oracleEventRepository != null
+                    && (oracleResult.verdict() == OracleVerdict.DIVERGED
+                    || oracleResult.verdict() == OracleVerdict.NEWTON_FAILED_BRENT_USED)) {
+                oracleEventRepository.save(trace.inputHash(), oracleResult);
+            }
+            return true;
+        } catch (RuntimeException ex) {
+            if (meterRegistry != null) {
+                Counter.builder("trace_persist_failed_total").register(meterRegistry).increment();
+            }
+            return false;
+        }
+    }
+
+    private void publishBestEffort(
+            PricingRequest request, PricingTrace trace, PricingEngine.PricingOutcome outcome) {
+        if (resultEventPublisher == null) {
+            return;
+        }
+        try {
+            resultEventPublisher.publish(request, trace, outcome);
+        } catch (RuntimeException ex) {
+            if (meterRegistry != null) {
+                Counter.builder("results_publish_failed_total").register(meterRegistry).increment();
+            }
+        }
+    }
+
+    public record ScheduleLookup(Schedule schedule, boolean cacheHit) {
+    }
+
+    public record PricedResult(
+            PricingRequest request,
+            PricingEngine.PricingOutcome outcome,
+            PricingTrace trace,
+            long latencyMicros,
+            boolean tracePersisted,
+            boolean cacheHit,
+            boolean illConditioned) {
+    }
+}

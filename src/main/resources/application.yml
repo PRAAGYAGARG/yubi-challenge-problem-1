@@ -2,6 +2,16 @@ spring:
   application:
     name: bond-engine
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
 bond:
   pricing:
     chunk-size: 64
