@@ -1,6 +1,7 @@
 package com.yubi.bondengine.domain.model;
 
 import com.yubi.bondengine.domain.marketdata.ZeroCurve;
+import com.yubi.bondengine.domain.solver.OracleMode;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Objects;
@@ -22,6 +23,7 @@ public record PricingRequest(
         ZeroCurve embeddedCurve,
         BigDecimal spreadBps,
         NumericPolicy numericPolicy,
+        OracleMode oracleMode,
         boolean includeTrace,
         boolean includeCashflows) {
 
@@ -33,6 +35,7 @@ public record PricingRequest(
                 : (termSheet.couponFrequency() != null ? termSheet.couponFrequency() : Frequency.SEMI_ANNUAL);
         Objects.requireNonNull(mode, "mode");
         numericPolicy = numericPolicy == null ? NumericPolicy.DEFAULT : numericPolicy;
+        oracleMode = oracleMode == null ? OracleMode.ALWAYS : oracleMode;
     }
 
     public static PricingRequest forYield(
@@ -44,7 +47,33 @@ public record PricingRequest(
         return new PricingRequest(
                 termSheet, settlementDate, compoundingFrequency, PricingMode.YIELD,
                 yield, null, null, null, null, null, null, null,
-                policy, false, true);
+                policy, OracleMode.ALWAYS, false, true);
+    }
+
+    public static PricingRequest forCleanPrice(
+            TermSheet termSheet,
+            LocalDate settlementDate,
+            Frequency compoundingFrequency,
+            BigDecimal cleanPrice,
+            NumericPolicy policy,
+            OracleMode oracleMode) {
+        return new PricingRequest(
+                termSheet, settlementDate, compoundingFrequency, PricingMode.CLEAN_PRICE,
+                null, cleanPrice, null, null, null, null, null, null,
+                policy, oracleMode, false, true);
+    }
+
+    public static PricingRequest forDirtyPrice(
+            TermSheet termSheet,
+            LocalDate settlementDate,
+            Frequency compoundingFrequency,
+            BigDecimal dirtyPrice,
+            NumericPolicy policy,
+            OracleMode oracleMode) {
+        return new PricingRequest(
+                termSheet, settlementDate, compoundingFrequency, PricingMode.DIRTY_PRICE,
+                null, null, dirtyPrice, null, null, null, null, null,
+                policy, oracleMode, false, true);
     }
 
     public static PricingRequest forCurve(
@@ -60,6 +89,6 @@ public record PricingRequest(
                 termSheet, settlementDate, compoundingFrequency, PricingMode.CURVE,
                 null, null, null, curve.curveId(), snapshotId, snapshotContentHash, curve,
                 spreadBps == null ? BigDecimal.ZERO : spreadBps,
-                policy, false, true);
+                policy, OracleMode.ALWAYS, false, true);
     }
 }

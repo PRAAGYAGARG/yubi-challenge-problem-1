@@ -216,10 +216,12 @@ class GoldenPricingTest {
         PricingRequest cleanReq = new PricingRequest(
                 ts, LocalDate.of(2020, 1, 15), Frequency.SEMI_ANNUAL,
                 com.yubi.bondengine.domain.model.PricingMode.CLEAN_PRICE,
-                null, BigDecimal.valueOf(100), null, null, null, null, null, null,
-                NumericPolicy.DEFAULT, false, false);
+                null, null, null, null, null, null, null, null,
+                NumericPolicy.DEFAULT, com.yubi.bondengine.domain.solver.OracleMode.ALWAYS, false, false);
         assertThatThrownBy(() -> PricingEngine.price(cleanReq, com.yubi.bondengine.domain.calendar.WeekendCalendar.INSTANCE))
-                .isInstanceOf(DomainException.class);
+                .isInstanceOf(DomainException.class)
+                .extracting(ex -> ((DomainException) ex).code())
+                .isEqualTo(ErrorCode.VALIDATION_ERROR);
     }
 
     @Test

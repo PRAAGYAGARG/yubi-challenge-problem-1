@@ -64,7 +64,7 @@ class CurvePricingTest {
                 g2, LocalDate.of(2020, 1, 15), Frequency.SEMI_ANNUAL,
                 com.yubi.bondengine.domain.model.PricingMode.CURVE,
                 null, null, null, "MISSING", null, null, null, null,
-                NumericPolicy.DEFAULT, false, false);
+                NumericPolicy.DEFAULT, com.yubi.bondengine.domain.solver.OracleMode.ALWAYS, false, false);
         assertThatThrownBy(() -> PricingEngine.price(nullCurveReq, CALENDARS))
                 .isInstanceOf(DomainException.class)
                 .extracting(ex -> ((DomainException) ex).code())
