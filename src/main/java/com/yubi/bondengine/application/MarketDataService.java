@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Implements deterministic per-feed market-data ingestion and snapshot commits (Section 10.5, 13.4).
+ * Implements deterministic per-feed market-data ingestion and snapshot commits.
  */
 public class MarketDataService {
 

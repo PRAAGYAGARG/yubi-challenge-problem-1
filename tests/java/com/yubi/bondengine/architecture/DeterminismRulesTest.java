@@ -16,7 +16,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 /**
- * Enforces determinism rules in {@code domain..} (Section 5.2, 11.4, INV-16).
+ * Enforces determinism rules in {@code domain..}.
  */
 @AnalyzeClasses(packages = "com.yubi.bondengine", importOptions = ImportOption.DoNotIncludeTests.class)
 public class DeterminismRulesTest {

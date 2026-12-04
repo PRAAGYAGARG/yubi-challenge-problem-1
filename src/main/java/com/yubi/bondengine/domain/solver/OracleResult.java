@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 import java.util.Objects;
 
 /**
- * Combined outcome from {@link DualSolverOracle} including verdict, polished yield, and trace details (Section 8.5).
+ * Combined outcome from {@link DualSolverOracle} including verdict, polished yield, and trace details.
  */
 public record OracleResult(
         OracleVerdict verdict,

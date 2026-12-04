@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.kafka.config.TopicBuilder;
 
 /**
- * Declares Kafka topics provisioned by KafkaAdmin (Section 10.3, 10.4).
+ * Declares Kafka topics provisioned by KafkaAdmin.
  */
 @Configuration
 @Profile({"stack", "integration", "feed-sim"})

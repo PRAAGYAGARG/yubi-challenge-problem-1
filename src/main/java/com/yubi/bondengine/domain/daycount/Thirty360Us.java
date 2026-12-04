@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * 30/360 US (NASD / bond basis with February rules) (Section 6.2).
+ * 30/360 US (NASD / bond basis with February rules).
  */
 public final class Thirty360Us implements DayCount {
 

@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * REST endpoint for price elasticity of demand and bond yield-elasticity link (Section 6.9, 9.4).
+ * REST endpoint for price elasticity of demand and bond yield-elasticity link.
  */
 @RestController
 @RequestMapping(path = "/v1", produces = MediaType.APPLICATION_JSON_VALUE)

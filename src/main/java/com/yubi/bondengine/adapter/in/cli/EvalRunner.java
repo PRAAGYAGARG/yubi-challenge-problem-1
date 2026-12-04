@@ -62,7 +62,7 @@ import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 import org.springframework.stereotype.Component;
 
 /**
- * Self-verifying CLI entry point active in {@code eval} profile or when {@code bond.eval.mode} / {@code --replay-file} is set (Section 7.6, 14.6).
+ * Self-verifying CLI entry point active in {@code eval} profile or when {@code bond.eval.mode} / {@code --replay-file} is set.
  */
 @Component
 @Conditional(EvalRunner.EvalActivationCondition.class)

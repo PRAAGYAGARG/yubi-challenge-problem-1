@@ -7,7 +7,7 @@ import java.math.MathContext;
 import java.util.List;
 
 /**
- * Independent test-only reference pricer (Section 15.2): uses {@code BigDecimalMath.pow} per flow
+ * Independent test-only reference pricer: uses {@code BigDecimalMath.pow} per flow
  * with zero factorisation and zero production kernel imports.
  */
 public final class ReferencePricer {

@@ -5,7 +5,7 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 /**
- * Coupon rate step effective from a given date (Section 6.1).
+ * Coupon rate step effective from a given date.
  */
 public record RateStep(LocalDate effectiveFrom, BigDecimal rate) {
 

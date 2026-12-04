@@ -19,7 +19,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Executes mathematical invariant and dual-solver oracle audit across a generated portfolio (Section 15.2, 15.5).
+ * Executes mathematical invariant and dual-solver oracle audit across a generated portfolio.
  */
 public final class InvariantAudit {
 

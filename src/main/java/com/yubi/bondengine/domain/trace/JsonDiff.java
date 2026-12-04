@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Depth-first structural diff over canonical {@link JsonValue} trees (Section 7.6).
+ * Depth-first structural diff over canonical {@link JsonValue} trees.
  */
 public final class JsonDiff {
 

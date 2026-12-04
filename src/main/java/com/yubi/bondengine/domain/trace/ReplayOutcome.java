@@ -1,7 +1,7 @@
 package com.yubi.bondengine.domain.trace;
 
 /**
- * Deterministic replay verification outcomes (Section 7.6).
+ * Deterministic replay verification outcomes.
  */
 public enum ReplayOutcome {
     MATCH,

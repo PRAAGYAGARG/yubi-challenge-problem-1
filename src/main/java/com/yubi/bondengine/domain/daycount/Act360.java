@@ -6,7 +6,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
 /**
- * Actual/360 day-count convention (Section 6.2).
+ * Actual/360 day-count convention.
  */
 public final class Act360 implements DayCount {
 

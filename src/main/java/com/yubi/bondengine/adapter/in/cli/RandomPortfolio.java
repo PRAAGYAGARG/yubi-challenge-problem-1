@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.SplittableRandom;
 
 /**
- * Deterministic bond portfolio generator across all instrument types, day counts, BDCs, and stubs (Section 15.3, 15.5).
+ * Deterministic bond portfolio generator across all instrument types, day counts, BDCs, and stubs.
  */
 public final class RandomPortfolio {
 

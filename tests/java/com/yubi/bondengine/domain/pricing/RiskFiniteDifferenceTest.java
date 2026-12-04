@@ -27,7 +27,7 @@ import net.jqwik.api.Provide;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Central finite-difference verification of analytic risk measures (INV-08, Section 6.6).
+ * Central finite-difference verification of analytic risk measures.
  */
 class RiskFiniteDifferenceTest {
 

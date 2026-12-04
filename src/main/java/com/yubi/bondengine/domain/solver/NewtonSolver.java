@@ -5,7 +5,7 @@ import com.yubi.bondengine.domain.pricing.FastKernel;
 import java.math.BigDecimal;
 
 /**
- * Primary safeguarded Newton-Raphson yield solver on the FAST kernel (Section 6.7, 8.2).
+ * Primary safeguarded Newton-Raphson yield solver on the FAST kernel.
  */
 public final class NewtonSolver implements YieldSolver {
 

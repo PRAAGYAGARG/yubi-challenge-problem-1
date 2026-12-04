@@ -38,7 +38,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Verifies bundled sample instruments, Golden G1-G8, and Elasticity E1-E2 (Section 15.1, 15.5).
+ * Verifies bundled sample instruments, Golden G1-G8, and Elasticity E1-E2.
  */
 public final class GoldenVerifier {
 

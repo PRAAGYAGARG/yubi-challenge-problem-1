@@ -31,7 +31,7 @@ Windows PowerShell:
 docker build -t yubi-bond-engine:1.0.0 .; if ($?) { docker run --rm -v "${PWD}\out:/app/out" yubi-bond-engine:1.0.0 }
 ```
 
-- **Expected duration:** `66 s` cold `make run` on GitHub Actions `ubuntu-24.04` (`<= 180 s` mandate); `~23 s` inside `EvalRunner` (`~30 s` container run on warm Docker layer cache).
+- **Expected duration:** `60 s` cold `make run` on GitHub Actions `ubuntu-24.04` (`<= 180 s` mandate); `18.7 s` `EvalRunner` in `mvn verify` / `24.8 s` inside Docker `eval`.
 - **Expected final output line:** `RESULT: PASS` (artifacts written to `out/eval-report.md`, `out/eval-report.json`, and `out/benchmark.json`).
 
 ---

@@ -53,7 +53,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Deterministic throughput & latency microbenchmark suite B1-B8 per Section 16.1 and 16.2.
+ * Deterministic throughput & latency microbenchmark suite B1-B8.
  */
 public final class BenchmarkRunner {
 

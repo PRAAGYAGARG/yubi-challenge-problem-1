@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 /**
- * Configurable coupon amount rounding policy (Assumption A-04, Section 6.10).
+ * Configurable coupon amount rounding policy.
  */
 public enum CouponRounding {
     NONE,

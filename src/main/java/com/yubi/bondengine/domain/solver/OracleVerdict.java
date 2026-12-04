@@ -1,7 +1,7 @@
 package com.yubi.bondengine.domain.solver;
 
 /**
- * Dual-solver oracle comparison verdicts (Section 8.4).
+ * Dual-solver oracle comparison verdicts.
  */
 public enum OracleVerdict {
     AGREE,

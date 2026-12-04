@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.util.Objects;
 
 /**
- * Single point on a continuously compounded zero-rate curve (Section 6.1, 6.8).
+ * Single point on a continuously compounded zero-rate curve.
  */
 public record CurvePoint(BigDecimal tenorYears, BigDecimal zeroRate) {
 

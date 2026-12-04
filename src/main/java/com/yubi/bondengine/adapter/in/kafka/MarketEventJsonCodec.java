@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * JSON codec supporting Section 10.3 canonical envelopes ({@code payload}) and flat event forms.
+ * JSON codec supporting canonical envelopes ({@code payload}) and flat event forms.
  */
 public final class MarketEventJsonCodec {
 

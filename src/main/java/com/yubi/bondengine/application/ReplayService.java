@@ -14,7 +14,7 @@ import io.micrometer.core.instrument.MeterRegistry;
 import java.util.Objects;
 
 /**
- * Executes deterministic trace replay by stored {@code inputHash} or supplied trace JSON (Section 7.6, 13.4).
+ * Executes deterministic trace replay by stored {@code inputHash} or supplied trace JSON.
  */
 public class ReplayService {
 

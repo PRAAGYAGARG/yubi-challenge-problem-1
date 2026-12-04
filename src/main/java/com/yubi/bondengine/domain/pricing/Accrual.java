@@ -9,7 +9,7 @@ import java.math.MathContext;
 import java.time.LocalDate;
 
 /**
- * Outstanding principal at settlement, accrued interest, and clean/dirty conversion (Section 6.5).
+ * Outstanding principal at settlement, accrued interest, and clean/dirty conversion.
  */
 public final class Accrual {
 

@@ -1,7 +1,7 @@
 package com.yubi.bondengine.domain.model;
 
 /**
- * Semantic numeric version for deterministic trace and replay verification (ADR-12).
+ * Semantic numeric version for deterministic trace and replay verification.
  * Bump manually whenever numeric behaviour changes.
  */
 public final class EngineVersion {

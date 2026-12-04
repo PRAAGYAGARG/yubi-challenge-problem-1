@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Immutable pricing valuation output (Section 6.1, 8.5, 9.2).
+ * Immutable pricing valuation output.
  */
 public record PricingResult(
         LocalDate settlementDate,

@@ -20,7 +20,7 @@ import org.springframework.http.converter.json.MappingJackson2HttpMessageConvert
 
 /**
  * Strict Jackson configuration: decimals via BigDecimal (never double), emitted as strings,
- * strict unknown-property and duplicate-key rejection (Section 9, 15.4).
+ * strict unknown-property and duplicate-key rejection.
  */
 @Configuration
 public class JacksonConfig {

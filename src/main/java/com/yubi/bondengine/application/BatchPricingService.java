@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /**
- * High-throughput deterministic parallel batch pricing engine (Section 11.3, 13.4).
+ * High-throughput deterministic parallel batch pricing engine.
  * Parallelism runs across instruments in chunked tasks; futures are gathered strictly in input order.
  */
 public class BatchPricingService {

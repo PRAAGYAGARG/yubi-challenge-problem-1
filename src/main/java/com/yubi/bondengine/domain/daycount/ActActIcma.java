@@ -8,7 +8,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
 /**
- * Actual/Actual ICMA day-count convention (Section 6.2).
+ * Actual/Actual ICMA day-count convention.
  */
 public final class ActActIcma implements DayCount {
 

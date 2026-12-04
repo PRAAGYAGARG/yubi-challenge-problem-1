@@ -6,7 +6,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 
 /**
- * Pure SHA-256 hex digest helper for canonical hashing (Section 7.3).
+ * Pure SHA-256 hex digest helper for canonical hashing.
  */
 public final class Sha256 {
 

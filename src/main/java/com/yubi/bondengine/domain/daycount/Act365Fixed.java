@@ -6,7 +6,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
 /**
- * Actual/365 Fixed day-count convention (Section 6.2).
+ * Actual/365 Fixed day-count convention.
  */
 public final class Act365Fixed implements DayCount {
 

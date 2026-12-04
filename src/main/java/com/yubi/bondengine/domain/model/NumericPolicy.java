@@ -6,7 +6,7 @@ import java.math.RoundingMode;
 import java.util.Objects;
 
 /**
- * Numeric policy controlling precision, tolerances, rounding, and tier (Section 6.10).
+ * Numeric policy controlling precision, tolerances, rounding, and tier.
  * Embedded in every normalised request and inputHash.
  */
 public record NumericPolicy(

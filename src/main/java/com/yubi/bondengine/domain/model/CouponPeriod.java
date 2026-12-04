@@ -5,7 +5,7 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 /**
- * Immutable scheduled cash-flow period (Section 6.1, 6.4).
+ * Immutable scheduled cash-flow period.
  */
 public record CouponPeriod(
         int index,

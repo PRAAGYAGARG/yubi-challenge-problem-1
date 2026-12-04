@@ -4,7 +4,7 @@ import com.yubi.bondengine.domain.marketdata.MarketDataSnapshot;
 import java.util.Optional;
 
 /**
- * Outbound port for immutable market-data snapshot persistence (Section 5.2, 10.1, 10.5).
+ * Outbound port for immutable market-data snapshot persistence.
  */
 public interface MarketDataRepository {
 

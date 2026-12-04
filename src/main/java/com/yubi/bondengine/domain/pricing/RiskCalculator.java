@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 import java.math.MathContext;
 
 /**
- * Computes analytic duration, convexity, and DV01 from kernel derivatives (Section 6.6).
+ * Computes analytic duration, convexity, and DV01 from kernel derivatives.
  */
 public final class RiskCalculator {
 

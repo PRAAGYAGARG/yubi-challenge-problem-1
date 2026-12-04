@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Application orchestration for price elasticity of demand estimation (Section 6.9, 9.4).
+ * Application orchestration for price elasticity of demand estimation.
  */
 public class ElasticityService {
 

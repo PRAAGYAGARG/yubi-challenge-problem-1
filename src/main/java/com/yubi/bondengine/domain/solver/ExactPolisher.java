@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 import java.math.MathContext;
 
 /**
- * Performs up to 3 EXACT Newton polish steps and computes reported yield and residual (Section 6.7).
+ * Performs up to 3 EXACT Newton polish steps and computes reported yield and residual.
  */
 public final class ExactPolisher {
 

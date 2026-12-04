@@ -21,7 +21,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * Deterministic constant-elasticity log-log OLS estimator with bond yield-elasticity link (Section 6.9).
+ * Deterministic constant-elasticity log-log OLS estimator with bond yield-elasticity link.
  */
 public final class ElasticityEstimator {
 

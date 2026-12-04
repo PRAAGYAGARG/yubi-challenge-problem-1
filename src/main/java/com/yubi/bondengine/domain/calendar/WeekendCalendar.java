@@ -5,7 +5,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 
 /**
- * Calendar treating Saturdays and Sundays as non-business days (Section 6.3).
+ * Calendar treating Saturdays and Sundays as non-business days.
  */
 public final class WeekendCalendar implements HolidayCalendar {
 

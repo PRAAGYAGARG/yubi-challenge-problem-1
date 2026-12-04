@@ -13,7 +13,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Formats and persists evaluation & benchmark artifacts ({@code eval-report.md}, {@code eval-report.json}, {@code benchmark.json}) per Section 14.6.
+ * Formats and persists evaluation & benchmark artifacts ({@code eval-report.md}, {@code eval-report.json}, {@code benchmark.json}).
  */
 public final class ReportWriter {
 

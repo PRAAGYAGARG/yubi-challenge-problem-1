@@ -5,7 +5,7 @@ import com.yubi.bondengine.domain.pricing.PricingEngine;
 import com.yubi.bondengine.domain.trace.PricingTrace;
 
 /**
- * Outbound port for best-effort publishing of pricing result events (Section 5.6, 10.4).
+ * Outbound port for best-effort publishing of pricing result events.
  */
 public interface ResultEventPublisher {
 

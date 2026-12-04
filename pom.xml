@@ -33,7 +33,7 @@
         <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
         <extra-enforcer-rules.version>1.12.1</extra-enforcer-rules.version>
 
-        <!-- JaCoCo thresholds (ratcheted to Section 14.7 gates in P9, kept explicit here) -->
+        <!-- JaCoCo minimum coverage thresholds -->
         <jacoco.domain.line.min>0.90</jacoco.domain.line.min>
         <jacoco.domain.branch.min>0.80</jacoco.domain.branch.min>
         <jacoco.bundle.line.min>0.85</jacoco.bundle.line.min>

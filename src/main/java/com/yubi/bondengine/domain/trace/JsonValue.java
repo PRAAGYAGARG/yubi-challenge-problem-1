@@ -9,7 +9,7 @@ import java.util.Objects;
 import java.util.TreeMap;
 
 /**
- * Pure domain JSON tree for canonical serialisation and structural diffing (Section 7.2, 13.4).
+ * Pure domain JSON tree for canonical serialisation and structural diffing.
  */
 public sealed interface JsonValue permits
         JsonValue.JsonObject,

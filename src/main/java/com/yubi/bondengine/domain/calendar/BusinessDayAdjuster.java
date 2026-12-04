@@ -6,7 +6,7 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 /**
- * Adjusts dates according to a {@link BusinessDayConvention} and {@link HolidayCalendar} (Section 6.3).
+ * Adjusts dates according to a {@link BusinessDayConvention} and {@link HolidayCalendar}.
  */
 public final class BusinessDayAdjuster {
 

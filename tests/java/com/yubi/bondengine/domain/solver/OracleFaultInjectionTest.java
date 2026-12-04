@@ -27,7 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Fault-injection tests proving the dual-solver oracle catches and recovers from faulty primary solvers (INV-10, Section 8.7).
+ * Fault-injection tests proving the dual-solver oracle catches and recovers from faulty primary solvers.
  */
 class OracleFaultInjectionTest {
 

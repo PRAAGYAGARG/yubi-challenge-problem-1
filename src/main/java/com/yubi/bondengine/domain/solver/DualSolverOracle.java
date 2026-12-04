@@ -11,7 +11,7 @@ import java.math.MathContext;
 import java.util.Objects;
 
 /**
- * Self-verifying dual-solver oracle (Section 8).
+ * Self-verifying dual-solver oracle.
  */
 public final class DualSolverOracle {
 

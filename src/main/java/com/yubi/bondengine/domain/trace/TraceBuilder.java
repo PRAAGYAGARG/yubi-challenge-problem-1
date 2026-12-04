@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Builds deterministic {@link PricingTrace} objects and SHA-256 hashes (Section 7.3, 7.4, 8.5).
+ * Builds deterministic {@link PricingTrace} objects and SHA-256 hashes.
  */
 public final class TraceBuilder {
 

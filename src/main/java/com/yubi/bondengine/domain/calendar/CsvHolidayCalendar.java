@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * CSV-backed holiday calendar loaded from classpath {@code calendars/<ID>.csv} (Section 6.3).
+ * CSV-backed holiday calendar loaded from classpath {@code calendars/<ID>.csv}.
  */
 public final class CsvHolidayCalendar implements HolidayCalendar {
 

@@ -6,7 +6,7 @@ import com.yubi.bondengine.domain.pricing.PricingEngine;
 import com.yubi.bondengine.domain.trace.PricingTrace;
 
 /**
- * No-op result publisher for contexts where result fan-out is disabled (Section 13.3).
+ * No-op result publisher for contexts where result fan-out is disabled.
  */
 public class NoopResultEventPublisher implements ResultEventPublisher {
 

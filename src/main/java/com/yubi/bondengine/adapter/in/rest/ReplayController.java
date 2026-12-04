@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * REST endpoints for fetching stored traces and running deterministic replay verification (Section 7.6, 9).
+ * REST endpoints for fetching stored traces and running deterministic replay verification.
  */
 @RestController
 @RequestMapping(path = "/v1", produces = MediaType.APPLICATION_JSON_VALUE)

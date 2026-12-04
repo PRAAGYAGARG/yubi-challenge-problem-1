@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Resolves holiday calendars by id, caching classpath CSV calendars (Section 6.3).
+ * Resolves holiday calendars by id, caching classpath CSV calendars.
  */
 public final class CalendarRegistry {
 

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Validated, sorted continuously compounded zero-rate curve (Section 6.1, 6.8).
+ * Validated, sorted continuously compounded zero-rate curve.
  */
 public record ZeroCurve(String curveId, String currency, List<CurvePoint> points) {
 

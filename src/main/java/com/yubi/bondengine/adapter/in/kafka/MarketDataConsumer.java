@@ -13,7 +13,7 @@ import org.springframework.kafka.support.Acknowledgment;
 import org.springframework.stereotype.Component;
 
 /**
- * Inbound Kafka consumer ingesting {@code market-data.events} with manual post-commit acknowledgment (Section 10.4, 10.5, 13.3).
+ * Inbound Kafka consumer ingesting {@code market-data.events} with manual post-commit acknowledgment.
  */
 @Component
 @Profile({"stack", "integration"})

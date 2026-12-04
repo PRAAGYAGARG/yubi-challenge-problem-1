@@ -9,7 +9,7 @@ import java.util.NavigableMap;
 import java.util.TreeMap;
 
 /**
- * Pure domain JSON parser rejecting duplicate keys, NaN/Infinity, and excessive nesting (Section 7.2, 15.4).
+ * Pure domain JSON parser rejecting duplicate keys, NaN/Infinity, and excessive nesting.
  */
 public final class CanonicalJsonParser {
 

@@ -5,7 +5,7 @@ import java.math.MathContext;
 import java.util.List;
 
 /**
- * Linear interpolation in zero rate with flat extrapolation outside quoted tenors (Section 6.8, A-08).
+ * Linear interpolation in zero rate with flat extrapolation outside quoted tenors.
  */
 public final class CurveInterpolator {
 

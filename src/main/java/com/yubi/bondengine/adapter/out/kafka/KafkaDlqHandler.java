@@ -15,7 +15,7 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 
 /**
- * Publishes rejected or sequence-gap market-data batches to {@code market-data.events.dlq} (Section 10.4, 10.5).
+ * Publishes rejected or sequence-gap market-data batches to {@code market-data.events.dlq}.
  */
 @Component
 @Profile({"stack", "integration"})

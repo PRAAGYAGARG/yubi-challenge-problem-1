@@ -21,7 +21,7 @@ import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Component;
 
 /**
- * Deterministic synthetic market-data stream generator (Section 10.3, 10.6, 13.4).
+ * Deterministic synthetic market-data stream generator.
  * Generates 3 commits for {@code SIM-FEED-1}: INR-GSEC 11 tenors, 20 bond quotes, 200 demand observations per commit.
  */
 @Component

@@ -9,7 +9,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * In-memory idempotent trace store for {@code eval} and unit test profiles (Section 5.3, 13.3).
+ * In-memory idempotent trace store for {@code eval} and unit test profiles.
  */
 public class InMemoryTraceRepository implements TraceRepository {
 

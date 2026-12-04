@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * REST request and response DTOs for pricing, schedules, and batches (Section 9.1-9.3).
+ * REST request and response DTOs for pricing, schedules, and batches.
  */
 public final class PricingDtos {
 

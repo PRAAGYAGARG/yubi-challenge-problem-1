@@ -33,7 +33,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
 /**
- * Wires application services and profile-appropriate outbound adapters (Section 5.3, 13.3).
+ * Wires application services and profile-appropriate outbound adapters.
  */
 @Configuration
 public class ProfileConfig {

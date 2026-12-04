@@ -3,7 +3,7 @@ package com.yubi.bondengine.domain.solver;
 import java.math.BigDecimal;
 
 /**
- * Individual solver output record; non-convergence is returned rather than thrown (Section 11.4, 13.4).
+ * Individual solver output record; non-convergence is returned rather than thrown.
  */
 public record SolveResult(
         boolean converged,

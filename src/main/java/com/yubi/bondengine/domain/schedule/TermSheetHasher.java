@@ -7,7 +7,7 @@ import com.yubi.bondengine.domain.trace.Sha256;
 import java.math.BigDecimal;
 
 /**
- * Computes deterministic content hashes of normalised term sheets plus calendar versions (Section 6.3, 13.4).
+ * Computes deterministic content hashes of normalised term sheets plus calendar versions.
  */
 public final class TermSheetHasher {
 

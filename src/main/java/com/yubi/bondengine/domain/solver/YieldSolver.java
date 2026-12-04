@@ -5,7 +5,7 @@ import com.yubi.bondengine.domain.pricing.Remaining;
 import java.math.BigDecimal;
 
 /**
- * Root-finding solver abstraction for yield-from-price (Section 6.7, 8.2).
+ * Root-finding solver abstraction for yield-from-price.
  */
 public interface YieldSolver {
 

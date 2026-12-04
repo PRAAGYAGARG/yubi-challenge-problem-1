@@ -21,7 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Elasticity fixtures E1-E2 and validation/warning invariants (INV-18, Section 15.3).
+ * Elasticity fixtures E1-E2 and validation/warning invariants.
  */
 class ElasticityEstimatorTest {
 

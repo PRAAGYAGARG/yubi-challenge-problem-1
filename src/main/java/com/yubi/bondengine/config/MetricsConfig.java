@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Registers core operational Micrometer counters (Section 8.6, 5.6).
+ * Registers core operational Micrometer counters.
  */
 @Configuration
 public class MetricsConfig {

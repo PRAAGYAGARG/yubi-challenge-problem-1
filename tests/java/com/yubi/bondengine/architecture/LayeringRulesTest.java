@@ -8,7 +8,7 @@ import com.tngtech.archunit.lang.ArchRule;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 /**
- * Enforces hexagonal architecture boundaries defined in Section 5.2 (INV-21).
+ * Enforces hexagonal architecture boundaries defined in (INV-21).
  */
 @AnalyzeClasses(packages = "com.yubi.bondengine", importOptions = ImportOption.DoNotIncludeTests.class)
 public class LayeringRulesTest {

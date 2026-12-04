@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * REST endpoint for parallel batch pricing up to 10,000 items (Section 9.3, 11.3).
+ * REST endpoint for parallel batch pricing up to 10,000 items.
  */
 @RestController
 @RequestMapping(path = "/v1", produces = MediaType.APPLICATION_JSON_VALUE)

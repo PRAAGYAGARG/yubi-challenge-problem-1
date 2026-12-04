@@ -3,7 +3,7 @@ package com.yubi.bondengine.application.port.out;
 import com.yubi.bondengine.domain.trace.ReplayVerifier;
 
 /**
- * Outbound port for recording replay verification audits (Section 7.6, 10.1).
+ * Outbound port for recording replay verification audits.
  */
 public interface ReplayAuditRepository {
 

@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Pure domain codec between {@link PricingRequest}/{@link PricingResult} and canonical {@link JsonValue} trees (Section 7.2, 7.3).
+ * Pure domain codec between {@link PricingRequest}/{@link PricingResult} and canonical {@link JsonValue} trees.
  */
 public final class PricingRequestCodec {
 

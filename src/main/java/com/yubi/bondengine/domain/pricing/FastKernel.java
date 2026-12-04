@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * High-speed {@code double} / {@code StrictMath} pricing kernel for solver iterations and FAST-tier requests (ADR-08, 11.4).
+ * High-speed {@code double} / {@code StrictMath} pricing kernel for solver iterations and FAST-tier requests.
  */
 public final class FastKernel implements Kernel {
 
@@ -73,7 +73,7 @@ public final class FastKernel implements Kernel {
     }
 
     /**
-     * Zero-allocation primitive snapshot used inside solver loops (Section 11.4).
+     * Zero-allocation primitive snapshot used inside solver loops.
      */
     public static final class Prepared {
         private final double[] cashflows;

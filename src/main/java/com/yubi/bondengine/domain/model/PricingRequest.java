@@ -7,7 +7,7 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 /**
- * Normalised, immutable pricing request (Section 6.1, 7.3, 9.1).
+ * Normalised, immutable pricing request.
  */
 public record PricingRequest(
         TermSheet termSheet,

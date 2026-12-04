@@ -12,7 +12,7 @@ import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.util.backoff.FixedBackOff;
 
 /**
- * Configures Spring Kafka error handling with 3 delivery attempts (500ms backoff) and DLQ routing (Section 10.4).
+ * Configures Spring Kafka error handling with 3 delivery attempts (500ms backoff) and DLQ routing.
  */
 @Configuration
 @Profile({"stack", "integration"})

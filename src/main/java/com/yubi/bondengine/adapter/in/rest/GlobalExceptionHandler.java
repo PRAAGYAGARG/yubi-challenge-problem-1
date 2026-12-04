@@ -36,7 +36,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
- * RFC 9457 Problem Details exception mapper and request-size / version-header filter (Section 9.5, 9.6).
+ * RFC 9457 Problem Details exception mapper and request-size / version-header filter.
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -153,7 +153,7 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Adds {@code X-Engine-Version} to every HTTP response and enforces the 5 MB body limit (Section 9, 9.6).
+     * Adds {@code X-Engine-Version} to every HTTP response and enforces the 5 MB body limit.
      */
     @Component
     public static class RequestGuardFilter extends OncePerRequestFilter {

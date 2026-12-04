@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * System-of-record {@code BigDecimal} pricing kernel using single fractional exponent factorisation (ADR-08, ADR-09).
+ * System-of-record {@code BigDecimal} pricing kernel using single fractional exponent factorisation.
  */
 public final class ExactKernel implements Kernel {
 

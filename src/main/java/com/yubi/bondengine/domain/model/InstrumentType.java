@@ -1,7 +1,7 @@
 package com.yubi.bondengine.domain.model;
 
 /**
- * Supported bond instrument structures (Section 3.2).
+ * Supported bond instrument structures.
  */
 public enum InstrumentType {
     FIXED,

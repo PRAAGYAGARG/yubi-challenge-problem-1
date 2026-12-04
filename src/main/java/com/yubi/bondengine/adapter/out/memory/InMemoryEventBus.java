@@ -14,7 +14,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * In-memory event bus for {@code eval} and unit tests, recording published results, DLQ items,
- * oracle events, and replay audit entries (Section 5.3, 13.3).
+ * oracle events, and replay audit entries.
  */
 public class InMemoryEventBus implements ResultEventPublisher, OracleEventRepository, ReplayAuditRepository {
 

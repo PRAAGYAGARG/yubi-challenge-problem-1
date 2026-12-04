@@ -14,7 +14,7 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 
 /**
- * Best-effort asynchronous publisher emitting pricing result summaries to {@code pricing.results} (Section 10.4).
+ * Best-effort asynchronous publisher emitting pricing result summaries to {@code pricing.results}.
  */
 @Component
 @Profile({"stack", "integration"})

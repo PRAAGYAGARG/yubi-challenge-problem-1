@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * In-memory immutable market-data snapshot store sharing cursor updates cleanly (Section 10.5, 13.3).
+ * In-memory immutable market-data snapshot store sharing cursor updates cleanly.
  */
 public class InMemoryMarketDataRepository implements MarketDataRepository {
 

@@ -4,7 +4,7 @@ import com.yubi.bondengine.domain.trace.PricingTrace;
 import java.util.Optional;
 
 /**
- * Outbound port for content-addressed trace persistence (Section 5.2, 7.5).
+ * Outbound port for content-addressed trace persistence.
  */
 public interface TraceRepository {
 

@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Pure day-count fraction calculation contract (Section 6.2).
+ * Pure day-count fraction calculation contract.
  */
 public interface DayCount {
 

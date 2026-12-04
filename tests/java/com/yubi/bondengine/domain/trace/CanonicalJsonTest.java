@@ -14,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Canonical JSON serialisation and parsing invariants (INV-15, Section 7.2).
+ * Canonical JSON serialisation and parsing invariants.
  */
 class CanonicalJsonTest {
 

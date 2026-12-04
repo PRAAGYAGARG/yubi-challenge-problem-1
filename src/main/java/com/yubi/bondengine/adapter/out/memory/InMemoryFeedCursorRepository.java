@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * In-memory feed sequence cursor store (Section 10.5, 13.3).
+ * In-memory feed sequence cursor store.
  */
 public class InMemoryFeedCursorRepository implements FeedCursorRepository {
 

@@ -3,7 +3,7 @@ package com.yubi.bondengine.domain.calendar;
 import java.time.LocalDate;
 
 /**
- * Holiday calendar contract (Section 6.3).
+ * Holiday calendar contract.
  */
 public interface HolidayCalendar {
 

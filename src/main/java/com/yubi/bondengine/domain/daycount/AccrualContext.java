@@ -5,7 +5,7 @@ import java.time.LocalDate;
 
 /**
  * Context passed to {@link DayCount#fraction(LocalDate, LocalDate, AccrualContext)},
- * carrying the reference coupon period and frequency required by {@code ACT_ACT_ICMA} (Section 6.2).
+ * carrying the reference coupon period and frequency required by {@code ACT_ACT_ICMA}.
  */
 public record AccrualContext(
         LocalDate refStart,

@@ -1,7 +1,7 @@
 package com.yubi.bondengine.domain.calendar;
 
 /**
- * Business-day adjustment conventions (Section 6.3).
+ * Business-day adjustment conventions.
  */
 public enum BusinessDayConvention {
     UNADJUSTED,

@@ -7,7 +7,7 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 /**
- * Supported day-count conventions delegating to pure {@link DayCount} implementations (Section 6.2, 13.4).
+ * Supported day-count conventions delegating to pure {@link DayCount} implementations.
  */
 public enum DayCountConvention implements DayCount {
     THIRTY_360_US(new Thirty360Us()),

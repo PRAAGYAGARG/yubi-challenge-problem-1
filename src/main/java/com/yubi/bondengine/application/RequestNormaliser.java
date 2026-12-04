@@ -27,7 +27,7 @@ import java.util.Optional;
 
 /**
  * DTO-independent normalisation of incoming pricing inputs: defaults, validation,
- * and market-data embedding for CURVE mode (Section 5.4, 6.8, 13.4).
+ * and market-data embedding for CURVE mode.
  */
 public class RequestNormaliser {
 

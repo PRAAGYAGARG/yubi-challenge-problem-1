@@ -10,7 +10,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 /**
- * PostgreSQL-backed oracle discrepancy audit repository (Section 10.2).
+ * PostgreSQL-backed oracle discrepancy audit repository.
  */
 @Repository
 @Profile({"stack", "integration"})

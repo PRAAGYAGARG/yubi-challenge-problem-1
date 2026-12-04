@@ -8,7 +8,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 /**
- * PostgreSQL-backed feed sequence cursor store (Section 10.2, 10.5).
+ * PostgreSQL-backed feed sequence cursor store.
  */
 @Repository
 @Profile({"stack", "integration"})

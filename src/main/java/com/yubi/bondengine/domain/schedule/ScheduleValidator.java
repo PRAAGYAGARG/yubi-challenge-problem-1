@@ -16,7 +16,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Validates term-sheet invariants and structural constraints (Section 6.4, 9.1, 9.6).
+ * Validates term-sheet invariants and structural constraints.
  */
 public final class ScheduleValidator {
 

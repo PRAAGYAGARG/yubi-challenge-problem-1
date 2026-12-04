@@ -21,7 +21,7 @@ import java.math.MathContext;
 import java.math.RoundingMode;
 
 /**
- * Pure domain pricing facade orchestrating schedule, kernels, accrual, risk, solvers, and curve pricing (Section 6.5-6.8, 13.4).
+ * Pure domain pricing facade orchestrating schedule, kernels, accrual, risk, solvers, and curve pricing.
  */
 public final class PricingEngine {
 

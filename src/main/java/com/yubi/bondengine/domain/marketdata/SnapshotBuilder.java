@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Pure snapshot state transition builder implementing Section 6.8 and 10.5 #3.
+ * Pure snapshot state transition builder implementing and 10.5 #3.
  */
 public final class SnapshotBuilder {
 

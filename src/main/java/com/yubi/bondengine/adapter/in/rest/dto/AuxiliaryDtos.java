@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * REST DTOs for replay, elasticity, and market-data endpoints (Section 7.6, 9.4).
+ * REST DTOs for replay, elasticity, and market-data endpoints.
  */
 public final class AuxiliaryDtos {
 

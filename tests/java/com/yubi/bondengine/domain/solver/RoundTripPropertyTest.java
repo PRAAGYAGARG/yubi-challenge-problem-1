@@ -31,7 +31,7 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Golden case G8 and round-trip property yield(price(y)) == y within 1e-10 (INV-03, Section 15.1-15.3).
+ * Golden case G8 and round-trip property yield(price(y)) == y within 1e-10.
  */
 class RoundTripPropertyTest {
 

@@ -28,7 +28,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Generates deterministic cash-flow schedules from validated term sheets (Section 6.4).
+ * Generates deterministic cash-flow schedules from validated term sheets.
  */
 public final class ScheduleGenerator {
 

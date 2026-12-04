@@ -9,7 +9,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 /**
- * PostgreSQL-backed replay verification audit repository (Section 10.2).
+ * PostgreSQL-backed replay verification audit repository.
  */
 @Repository
 @Profile({"stack", "integration"})

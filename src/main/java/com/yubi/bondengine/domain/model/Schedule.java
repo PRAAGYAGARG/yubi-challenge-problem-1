@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Immutable generated bond cash-flow schedule (Section 6.1).
+ * Immutable generated bond cash-flow schedule.
  */
 public record Schedule(
         List<CouponPeriod> periods,

@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * OpenAPI / Swagger UI metadata configuration (Section 3.4, 9).
+ * OpenAPI / Swagger UI metadata configuration.
  */
 @Configuration
 public class OpenApiConfig {

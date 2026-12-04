@@ -1,7 +1,7 @@
 package com.yubi.bondengine.domain.model;
 
 /**
- * Schedule stub handling rules (Section 6.4).
+ * Schedule stub handling rules.
  */
 public enum StubRule {
     NONE,

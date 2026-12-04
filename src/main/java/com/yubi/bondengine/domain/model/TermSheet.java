@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Immutable normalised bond term sheet (Section 6.1).
+ * Immutable normalised bond term sheet.
  */
 public record TermSheet(
         String instrumentId,

@@ -15,7 +15,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 /**
- * PostgreSQL-backed idempotent content-addressed pricing trace repository (Section 10.2, 10.5).
+ * PostgreSQL-backed idempotent content-addressed pricing trace repository.
  */
 @Repository
 @Profile({"stack", "integration"})

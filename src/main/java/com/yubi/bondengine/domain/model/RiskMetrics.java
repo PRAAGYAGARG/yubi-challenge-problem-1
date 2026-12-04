@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.util.Objects;
 
 /**
- * Analytic fixed-income risk measures (Section 6.6).
+ * Analytic fixed-income risk measures.
  */
 public record RiskMetrics(
         BigDecimal modifiedDuration,

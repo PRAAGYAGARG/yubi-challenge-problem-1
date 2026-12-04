@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Output of constant-elasticity log-log OLS estimation and bond yield link (Section 6.9, 9.4).
+ * Output of constant-elasticity log-log OLS estimation and bond yield link.
  */
 public record ElasticityResult(
         String model,

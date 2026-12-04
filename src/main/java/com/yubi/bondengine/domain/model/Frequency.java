@@ -4,7 +4,7 @@ import com.yubi.bondengine.domain.error.DomainException;
 import com.yubi.bondengine.domain.error.ErrorCode;
 
 /**
- * Coupon and compounding frequencies (Section 6.1).
+ * Coupon and compounding frequencies.
  */
 public enum Frequency {
     ANNUAL(1, 12),

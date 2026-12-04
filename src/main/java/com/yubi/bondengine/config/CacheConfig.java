@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Size-bounded in-process schedule cache (Section 11.4, ADR-16).
+ * Size-bounded in-process schedule cache.
  */
 @Configuration
 public class CacheConfig {

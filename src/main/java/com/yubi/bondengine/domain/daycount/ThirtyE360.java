@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * 30E/360 (Eurobond basis, no February rule) (Section 6.2).
+ * 30E/360 (Eurobond basis, no February rule).
  */
 public final class ThirtyE360 implements DayCount {
 

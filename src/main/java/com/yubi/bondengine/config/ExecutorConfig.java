@@ -12,7 +12,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Configures CPU-bound platform thread pool and batch admission semaphore (Section 11.2, ADR-10).
+ * Configures CPU-bound platform thread pool and batch admission semaphore.
  */
 @Configuration
 public class ExecutorConfig {

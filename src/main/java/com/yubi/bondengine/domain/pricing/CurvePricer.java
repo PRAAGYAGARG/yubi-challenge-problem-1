@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Curve-based continuous zero-rate discounting with optional parallel spread (Section 6.8).
+ * Curve-based continuous zero-rate discounting with optional parallel spread.
  */
 public final class CurvePricer {
 

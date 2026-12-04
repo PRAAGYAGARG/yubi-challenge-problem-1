@@ -1,7 +1,7 @@
 package com.yubi.bondengine.domain.error;
 
 /**
- * Contractual error codes mapped to HTTP statuses (Appendix A).
+ * Contractual error codes mapped to HTTP statuses.
  */
 public enum ErrorCode {
     VALIDATION_ERROR(400, "Validation error"),

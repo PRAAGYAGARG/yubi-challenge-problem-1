@@ -28,7 +28,7 @@ import net.jqwik.api.Provide;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Property-based schedule invariants (INV-11, Section 15.2).
+ * Property-based schedule invariants.
  */
 class SchedulePropertyTest {
 

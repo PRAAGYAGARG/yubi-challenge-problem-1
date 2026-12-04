@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Tamper and replay verification tests (INV-14, Section 7.6).
+ * Tamper and replay verification tests.
  */
 class ReplayVerifierTest {
 

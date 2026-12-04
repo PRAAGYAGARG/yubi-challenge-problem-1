@@ -7,7 +7,7 @@ import java.time.Year;
 import java.time.temporal.ChronoUnit;
 
 /**
- * Actual/Actual ISDA day-count convention (Section 6.2).
+ * Actual/Actual ISDA day-count convention.
  */
 public final class ActActIsda implements DayCount {
 

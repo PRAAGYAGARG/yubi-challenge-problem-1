@@ -28,7 +28,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Per-request orchestration: normalise -> hash -> schedule cache -> compute -> trace -> persist -> publish (Section 5.4, 13.4).
+ * Per-request orchestration: normalise -> hash -> schedule cache -> compute -> trace -> persist -> publish.
  */
 public class PricingService {
 

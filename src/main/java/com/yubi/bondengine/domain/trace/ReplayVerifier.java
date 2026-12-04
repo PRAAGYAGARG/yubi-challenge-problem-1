@@ -8,7 +8,7 @@ import com.yubi.bondengine.domain.schedule.ScheduleGenerator;
 import com.yubi.bondengine.domain.solver.DualSolverOracle;
 
 /**
- * Pure domain deterministic replay verifier (Section 7.6, Figure 5).
+ * Pure domain deterministic replay verifier.
  */
 public final class ReplayVerifier {
 

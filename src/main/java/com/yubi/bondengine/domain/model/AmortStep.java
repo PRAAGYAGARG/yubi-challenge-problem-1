@@ -5,7 +5,7 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 /**
- * Scheduled principal amortization step on a coupon end date (Section 6.1).
+ * Scheduled principal amortization step on a coupon end date.
  */
 public record AmortStep(LocalDate date, BigDecimal principalFraction) {
 

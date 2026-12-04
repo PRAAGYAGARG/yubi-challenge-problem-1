@@ -35,7 +35,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Golden pricing cases G1-G6 and invariants INV-05, INV-06, INV-07 (Section 15.1, 15.3).
+ * Golden pricing cases G1-G6 and invariants INV-05, INV-06, INV-07.
  */
 class GoldenPricingTest {
 

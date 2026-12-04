@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * REST endpoints for inspecting immutable market-data snapshots (Section 9).
+ * REST endpoints for inspecting immutable market-data snapshots.
  */
 @RestController
 @RequestMapping(path = "/v1/market-data", produces = MediaType.APPLICATION_JSON_VALUE)

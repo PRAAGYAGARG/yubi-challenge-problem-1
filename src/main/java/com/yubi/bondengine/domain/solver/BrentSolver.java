@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 import java.math.MathContext;
 
 /**
- * Verifier Brent-Dekker bracketed yield solver on the EXACT kernel (Section 6.7, 8.2).
+ * Verifier Brent-Dekker bracketed yield solver on the EXACT kernel.
  */
 public final class BrentSolver implements YieldSolver {
 

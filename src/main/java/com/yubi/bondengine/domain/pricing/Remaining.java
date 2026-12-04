@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Extracts remaining cash flows, fractional period {@code w}, and exponents {@code tau_i} (Section 6.4 #6, 6.5).
+ * Extracts remaining cash flows, fractional period {@code w}, and exponents {@code tau_i}.
  */
 public record Remaining(
         int firstRemainingIndex,

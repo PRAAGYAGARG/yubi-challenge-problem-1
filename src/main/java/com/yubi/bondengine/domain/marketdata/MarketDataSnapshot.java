@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Immutable versioned market-data snapshot (Section 6.1, 6.8, 10.5).
+ * Immutable versioned market-data snapshot.
  */
 public record MarketDataSnapshot(
         Long snapshotId,

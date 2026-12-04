@@ -3,7 +3,7 @@ package com.yubi.bondengine.domain.trace;
 import java.util.Objects;
 
 /**
- * Immutable content-addressed pricing trace (Section 7.4, 7.5).
+ * Immutable content-addressed pricing trace.
  */
 public record PricingTrace(
         String inputHash,

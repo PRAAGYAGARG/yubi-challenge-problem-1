@@ -5,7 +5,7 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 /**
- * Deterministic market-data event envelope parsed from Kafka or the in-memory bus (Section 10.3).
+ * Deterministic market-data event envelope parsed from Kafka or the in-memory bus.
  */
 public record MarketEvent(
         int schemaVersion,

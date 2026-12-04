@@ -4,7 +4,7 @@ import java.util.Iterator;
 import java.util.Map;
 
 /**
- * Deterministic canonical JSON writer conforming to Section 7.2.
+ * Deterministic canonical JSON writer.
  * No whitespace; keys sorted by UTF-16 code units; decimals emitted as normalised strings.
  */
 public final class CanonicalJson {

@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Pure mapping between REST DTOs and application/domain models (Section 13.3).
+ * Pure mapping between REST DTOs and application/domain models.
  */
 public final class DtoMapper {
 

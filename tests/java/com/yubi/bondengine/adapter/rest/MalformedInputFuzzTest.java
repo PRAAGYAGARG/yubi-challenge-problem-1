@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 /**
- * Adversarial and malformed-input fuzz suite (INV-19, Section 15.4).
+ * Adversarial and malformed-input fuzz suite.
  * No invalid input may ever yield HTTP 500.
  */
 @SpringBootTest

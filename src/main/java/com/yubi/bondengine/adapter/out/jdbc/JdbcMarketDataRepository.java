@@ -22,7 +22,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 /**
- * PostgreSQL-backed versioned market-data snapshot & cursor repository (Section 10.2, 10.5).
+ * PostgreSQL-backed versioned market-data snapshot & cursor repository.
  */
 @Repository
 @Profile({"stack", "integration"})

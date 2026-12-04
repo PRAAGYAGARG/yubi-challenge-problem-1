@@ -1,7 +1,7 @@
 package com.yubi.bondengine.domain.model;
 
 /**
- * Numeric execution tier (ADR-08).
+ * Numeric execution tier.
  */
 public enum Tier {
     EXACT,
