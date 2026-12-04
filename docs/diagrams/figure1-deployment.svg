@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640">
+<rect width="100%" height="100%" fill="#F8FAFC"/>
+<text x="600" y="48" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="bold" fill="#0F172A">Figure 1: ProofPrice Deployment Topology (Stack Profile)</text>
+<defs><marker id="arr-0284C7" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#0284C7"/></marker><marker id="arr-D97706" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#D97706"/></marker><marker id="arr-DB2777" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#DB2777"/></marker><marker id="arr-7C3AED" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#7C3AED"/></marker><marker id="arr-475569" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#475569"/></marker></defs>
+<line x1="280" y1="155" x2="420" y2="155" stroke="#0284C7" stroke-width="2.5" marker-end="url(#arr-0284C7)"/>
+<text x="350" y="145" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#0284C7">JSON / REST (8080)</text>
+<line x1="280" y1="458" x2="370" y2="458" stroke="#D97706" stroke-width="2.5" marker-end="url(#arr-D97706)"/>
+<text x="325" y="448" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#D97706">Publish keyed by feedId</text>
+<line x1="500" y1="410" x2="500" y2="290" stroke="#DB2777" stroke-width="2.5" marker-end="url(#arr-DB2777)"/>
+<text x="500" y="340" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#DB2777">@KafkaListener Manual Ack</text>
+<line x1="640" y1="290" x2="600" y2="410" stroke="#DB2777" stroke-width="2.5" stroke-dasharray="6,5" marker-end="url(#arr-DB2777)"/>
+<text x="620" y="340" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#DB2777">pricing.results &amp; DLQ</text>
+<line x1="770" y1="185" x2="880" y2="185" stroke="#7C3AED" stroke-width="2.5" marker-end="url(#arr-7C3AED)"/>
+<text x="825" y="175" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#7C3AED">JDBC (@Transactional)</text>
+<line x1="1010" y1="280" x2="1010" y2="410" stroke="#475569" stroke-width="2.5" stroke-dasharray="6,5" marker-end="url(#arr-475569)"/>
+<text x="1010" y="335" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#475569">Audit / Metrics</text>
+<rect x="60" y="110" width="220" height="95" rx="12" ry="12" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5"/>
+<text x="170" y="149" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#0F172A">HTTP / REST Clients</text>
+<text x="170" y="175" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#334155">POST /v1/price, /batch, /replay</text>
+<rect x="60" y="410" width="220" height="95" rx="12" ry="12" fill="#FEF3C7" stroke="#D97706" stroke-width="2.5"/>
+<text x="170" y="449" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#0F172A">Feed Simulator CLI</text>
+<text x="170" y="475" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#334155">SIM-FEED-1 (SplittableRandom)</text>
+<rect x="370" y="410" width="260" height="115" rx="12" ry="12" fill="#FCE7F3" stroke="#DB2777" stroke-width="2.5"/>
+<text x="500" y="459" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#0F172A">Apache Kafka 3.9.1 (KRaft)</text>
+<text x="500" y="485" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#334155">market-data.events | .dlq | pricing.results</text>
+<rect x="420" y="100" width="350" height="190" rx="12" ry="12" fill="#DCFCE7" stroke="#16A34A" stroke-width="2.5"/>
+<text x="595" y="187" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#0F172A">Bond Engine (Java 21 + Boot 3.5)</text>
+<text x="595" y="213" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#334155">UID 10001 | EXACT + FAST | Caffeine Cache | Virtual Threads</text>
+<rect x="880" y="100" width="260" height="180" rx="12" ry="12" fill="#EDE9FE" stroke="#7C3AED" stroke-width="2.5"/>
+<text x="1010" y="182" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#0F172A">PostgreSQL 16 + Flyway</text>
+<text x="1010" y="208" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#334155">market_data_snapshot | feed_cursor | pricing_trace</text>
+<rect x="880" y="410" width="260" height="95" rx="12" ry="12" fill="#F1F5F9" stroke="#475569" stroke-width="2.5"/>
+<text x="1010" y="449" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#0F172A">Observability &amp; Audits</text>
+<text x="1010" y="475" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#334155">/actuator/prometheus | replay_audit | oracle_event</text>
+</svg>

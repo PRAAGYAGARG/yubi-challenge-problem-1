@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="600" viewBox="0 0 1260 600">
+<rect width="100%" height="100%" fill="#F8FAFC"/>
+<text x="630" y="48" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="bold" fill="#0F172A">Figure 3: Deterministic Pricing, Hashing, Persistence &amp; Replay Pipeline</text>
+<defs><marker id="arr-0284C7" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#0284C7"/></marker><marker id="arr-D97706" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#D97706"/></marker><marker id="arr-16A34A" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#16A34A"/></marker><marker id="arr-DB2777" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#DB2777"/></marker><marker id="arr-7C3AED" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#7C3AED"/></marker><marker id="arr-475569" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#475569"/></marker></defs>
+<line x1="260" y1="165" x2="310" y2="165" stroke="#0284C7" stroke-width="2.5" marker-end="url(#arr-0284C7)"/>
+<line x1="530" y1="165" x2="580" y2="165" stroke="#D97706" stroke-width="2.5" marker-end="url(#arr-D97706)"/>
+<line x1="800" y1="165" x2="850" y2="165" stroke="#16A34A" stroke-width="2.5" marker-end="url(#arr-16A34A)"/>
+<line x1="1020" y1="220" x2="1020" y2="360" stroke="#DB2777" stroke-width="2.5" marker-end="url(#arr-DB2777)"/>
+<text x="1020" y="280" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#DB2777">Evaluated outcome</text>
+<line x1="850" y1="417" x2="770" y2="417" stroke="#7C3AED" stroke-width="2.5" marker-end="url(#arr-7C3AED)"/>
+<text x="810" y="407" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#7C3AED">Canonical JSON</text>
+<line x1="450" y1="417" x2="370" y2="417" stroke="#475569" stroke-width="2.5" marker-end="url(#arr-475569)"/>
+<text x="410" y="407" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#475569">POST /v1/replay</text>
+<rect x="50" y="110" width="210" height="110" rx="12" ry="12" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5"/>
+<text x="155" y="157" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#0F172A">1. Normalise</text>
+<text x="155" y="183" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#334155">RequestNormaliser &amp; SnapshotPin</text>
+<rect x="310" y="110" width="220" height="110" rx="12" ry="12" fill="#FEF3C7" stroke="#D97706" stroke-width="2.5"/>
+<text x="420" y="157" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#0F172A">2. Input Hash</text>
+<text x="420" y="183" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#334155">PricingRequestCodec -&gt; inputHash</text>
+<rect x="580" y="110" width="220" height="110" rx="12" ry="12" fill="#DCFCE7" stroke="#16A34A" stroke-width="2.5"/>
+<text x="690" y="157" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#0F172A">3. Schedule Cache</text>
+<text x="690" y="183" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#334155">TermSheetHasher -&gt; Caffeine 50k</text>
+<rect x="850" y="110" width="340" height="110" rx="12" ry="12" fill="#DCFCE7" stroke="#16A34A" stroke-width="2.5"/>
+<text x="1020" y="157" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#0F172A">4. Kernel + Dual Oracle</text>
+<text x="1020" y="183" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#334155">Exact/Fast Kernel | Newton + Brent</text>
+<rect x="850" y="360" width="340" height="115" rx="12" ry="12" fill="#FCE7F3" stroke="#DB2777" stroke-width="2.5"/>
+<text x="1020" y="409" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#0F172A">5. Canonical Trace</text>
+<text x="1020" y="435" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#334155">TraceBuilder -&gt; outputHash + traceHash</text>
+<rect x="450" y="360" width="320" height="115" rx="12" ry="12" fill="#EDE9FE" stroke="#7C3AED" stroke-width="2.5"/>
+<text x="610" y="409" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#0F172A">6. Idempotent Persist</text>
+<text x="610" y="435" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#334155">pricing_trace (ON CONFLICT DO NOTHING)</text>
+<rect x="50" y="360" width="320" height="115" rx="12" ry="12" fill="#F1F5F9" stroke="#475569" stroke-width="2.5"/>
+<text x="210" y="409" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#0F172A">7. ReplayVerifier</text>
+<text x="210" y="435" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#334155">Recompute from request -&gt; MATCH / DIFF</text>
+</svg>

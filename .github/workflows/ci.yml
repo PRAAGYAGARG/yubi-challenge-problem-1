@@ -1,0 +1,106 @@
+name: Bond Engine CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: Build, Unit Tests & Coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Verify build, Enforcer, ArchUnit, Property Tests & JaCoCo
+        run: mvn -B -ntp verify
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: jacoco-report
+          path: target/site/jacoco/
+
+  integration:
+    name: Testcontainers Postgres & Kafka Integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Run Integration Suite (-Pintegration)
+        run: mvn -B -ntp -Pintegration failsafe:integration-test failsafe:verify
+
+  docker-eval:
+    name: Docker Cold-Cache Make Run (< 180s)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Cold Docker build & self-verifying eval (< 180s)
+        run: |
+          START_SEC=$(date +%s)
+          make run
+          END_SEC=$(date +%s)
+          ELAPSED=$((END_SEC - START_SEC))
+          echo "Total cold make run elapsed: ${ELAPSED}s"
+          grep -q "RESULT: PASS" out/eval-report.md
+          test "$ELAPSED" -le 180
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: docker-eval-reports
+          path: out/
+
+  hygiene:
+    name: Structure, Word-Limit & Hygiene Gates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run repository structure & submission word-limit checks
+        run: make check
+      - name: Verify pinned Docker & Action references and clean source tree
+        run: |
+          bash -e -c '
+            ! grep -rn "TODO\|FIXME\|XXX" src/ tests/
+            ! grep -rnE "FROM [^@]+$" Dockerfile docker-compose.yml
+          '
+
+  mutation:
+    name: PIT Mutation Coverage (>= 75% domain)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Run PIT Mutation Coverage
+        run: mvn -B -ntp test-compile org.pitest:pitest-maven:mutationCoverage
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: pitest-report
+          path: target/pit-reports/

@@ -187,6 +187,21 @@
                             <param>com.yubi.bondengine.domain.*</param>
                             <param>com.yubi.bondengine.application.*</param>
                         </targetTests>
+                        <excludedTestClasses>
+                            <param>com.yubi.bondengine.application.ParallelEqualsSequentialTest</param>
+                            <param>com.yubi.bondengine.application.ConcurrencyStressTest</param>
+                            <param>com.yubi.bondengine.application.DeterminismTest</param>
+                            <param>*PropertyTest</param>
+                            <param>*FiniteDifferenceTest</param>
+                        </excludedTestClasses>
+                        <mutators>
+                            <mutator>DEFAULTS</mutator>
+                        </mutators>
+                        <jvmArgs>
+                            <param>-Xmx1024m</param>
+                        </jvmArgs>
+                        <threads>6</threads>
+                        <timeoutConstant>1500</timeoutConstant>
                         <mutationThreshold>75</mutationThreshold>
                         <timestampedReports>false</timestampedReports>
                     </configuration>
