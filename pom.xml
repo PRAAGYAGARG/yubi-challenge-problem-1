@@ -188,6 +188,7 @@
                             <param>com.yubi.bondengine.application.*</param>
                         </targetTests>
                         <excludedTestClasses>
+                            <param>com.yubi.bondengine.application.BatchServiceTest</param>
                             <param>com.yubi.bondengine.application.ParallelEqualsSequentialTest</param>
                             <param>com.yubi.bondengine.application.ConcurrencyStressTest</param>
                             <param>com.yubi.bondengine.application.DeterminismTest</param>

@@ -98,7 +98,7 @@ jobs:
           java-version: "21"
           cache: maven
       - name: Run PIT Mutation Coverage
-        run: mvn -B -ntp test-compile org.pitest:pitest-maven:mutationCoverage
+        run: mvn -B -ntp -Dmaven.artifact.threads=5 -Dmaven.wagon.http.retryHandler.count=3 -Daether.connector.http.retryCount=3 test-compile org.pitest:pitest-maven:mutationCoverage
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
