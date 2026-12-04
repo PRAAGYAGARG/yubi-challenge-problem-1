@@ -2,7 +2,7 @@
 **Candidate Name:** Praagya Garg  
 **Institution & Roll Identifier:** VIT Vellore | 23BCT0016  
 **GitHub Repository Link:** https://github.com/PRAAGYAGARG/yubi-challenge-problem-1  
-**Target Commit Hash:** `b85ef27abfb8214df46b0d0b0223374310aad95c` (code freeze; `HEAD` updates only this file)
+**Target Commit Hash:** `3e2e5e49a9e72456136e879129ebc606fd4d7240` (code freeze; `HEAD` updates only this file)
 
 ---
 
@@ -32,7 +32,7 @@ All 22 invariants (`INV-01`–`INV-22`) pass across `88` Surefire tests (JUnit 5
 
 ## 6. Empirical Benchmarks & Performance Metrics
 **Environment & baseline:** Docker `yubi-bond-engine:1.0.0 --bond.eval.mode=bench`, Linux `amd64`, AMD Ryzen 7 7445HS (12 vCPUs), OpenJDK `21.0.13.1`, `-XX:MaxRAMPercentage=75`, 20-flow USD fixed bond & seeded portfolio (`20261204`).
-- **Eval:** `12` round-trips (`0.000e+00`), `G1`–`G8` golden vectors (`max err 0.000e+00`, `G1 = 94.6343616213`), `1,000` portfolio bonds (`0` failures), `1,019/1,019` replay `MATCH`, `5,000`-item batch parity, `20/20` `CURVE` replays, `E1`–`E2` (`4.800e-09` err); cold CI `make run` completes in `66 s` (`EvalRunner` `18.7 s`).
+- **Eval:** `12` round-trips (`0.000e+00`), `G1`–`G8` golden vectors (`max err 0.000e+00`, `G1 = 94.6343616213`), `1,000` portfolio bonds (`0` failures), `1,019/1,019` replay `MATCH`, `5,000`-item batch parity, `20/20` `CURVE` replays, `E1`–`E2` (`4.800e-09` err); cold CI `make run` completes in `60 s` (`EvalRunner` `18.7 s` in `mvn verify` / `24.8 s` inside Docker `eval`).
 - **Benchmarks:** `B1` (`EXACT` cached) `109.36 us` (`7,437/s`); `B2` (`FAST`) `19.90 us` (`36,547/s`, `max diff 8.63e-15`); `B3` (uncached) `167.41 us`; `B4` (`OFF`/`SAMPLED`/`ALWAYS`) `585.7`/`590.6`/`2,810.6 us`; `B5` (trace build) `+188.8 us`; `B6` (`100k` batch) `52.06 s` (1t) -> `15.32 s` (12t, `3.40x`, `6,561/s`); `B7` (`CURVE`) `392.47 us`; `B8` (`360-flow`) `782.60 us`. JaCoCo: `93.21%` overall / `97.22%` domain.
 
 ## 7. Trade-Off Analysis & Scalability Limits
