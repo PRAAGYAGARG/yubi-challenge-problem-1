@@ -103,6 +103,104 @@ class DualSolverOracleTest {
                         new BigDecimal("94.6343616213"), NumericPolicy.DEFAULT, OracleMode.SAMPLED),
                 sched, new DualSolverOracle(), null).result();
         assertThat(sampledNullHash.solver().verdict()).isEqualTo(OracleVerdict.AGREE);
+
+        // Sampling threshold exact equality: "10dead" -> 16/256 = 0.0625; ratio < 0.0625 is false (strict <)
+        assertThat(DualSolverOracle.shouldSample("19dead", new BigDecimal("0.10"))).isTrue();
+        assertThat(DualSolverOracle.shouldSample("1adead", new BigDecimal("0.10"))).isFalse();
+        assertThat(DualSolverOracle.shouldSample("10dead", new BigDecimal("0.0625"))).isFalse();
+        assertThat(DualSolverOracle.shouldSample("a", new BigDecimal("0.10"))).isTrue();
+        assertThat(DualSolverOracle.shouldSample("ff", new BigDecimal("0.10"))).isFalse();
+    }
+
+    @Test
+    void exactToleranceAndBracketBoundariesKillComparisonMutants() {
+        TermSheet g1 = new TermSheet(
+                "EXCEL-PARITY-1", InstrumentType.FIXED, "USD", BigDecimal.valueOf(100),
+                LocalDate.of(2007, 11, 15), LocalDate.of(2017, 11, 15),
+                Frequency.SEMI_ANNUAL,
+                List.of(new RateStep(LocalDate.of(2007, 11, 15), new BigDecimal("0.0575"))),
+                DayCountConvention.THIRTY_360_US, BusinessDayConvention.UNADJUSTED,
+                "WEEKENDS", false, StubRule.NONE, List.of(),
+                BigDecimal.valueOf(100), CouponRounding.NONE);
+        Schedule sched = ScheduleGenerator.generate(g1, CALENDARS);
+        LocalDate settle = LocalDate.of(2008, 2, 15);
+        Remaining rem = Remaining.compute(g1, sched, settle, Frequency.SEMI_ANNUAL, MathContext.DECIMAL128);
+        BigDecimal out = Accrual.outstandingAtSettlement(g1, settle, MathContext.DECIMAL128);
+        PricingResult fwd = PricingEngine.price(
+                PricingRequest.forYield(g1, settle, Frequency.SEMI_ANNUAL, new BigDecimal("0.065"), NumericPolicy.DEFAULT),
+                sched).result();
+
+        // Exact agreeYieldTol (1e-10) boundary -> still AGREE, not DIVERGED or illConditioned
+        YieldSolver exactGapNewton = ctx -> SolveResult.success(
+                new BrentSolver().solve(ctx).root().add(NumericPolicy.DEFAULT.agreeYieldTol()), 4);
+        OracleResult boundaryAgree = new DualSolverOracle(exactGapNewton, new BrentSolver())
+                .solve(rem, out, fwd.dirtyPrice(), new BigDecimal("0.0575"), NumericPolicy.DEFAULT, OracleMode.ALWAYS, null)
+                .oracleResult();
+        assertThat(boundaryAgree.verdict()).isEqualTo(OracleVerdict.AGREE);
+        assertThat(boundaryAgree.illConditioned()).isFalse();
+
+        // Exact residualTol boundary on resN and resB -> AGREE + illConditioned (kills <= vs <)
+        BigDecimal trueYield = new BigDecimal("0.065");
+        BigDecimal perturbedYield = new BigDecimal("0.065001");
+        BigDecimal perturbedPrice = BigDecimal.valueOf(100)
+                .multiply(com.yubi.bondengine.domain.pricing.ExactKernel.INSTANCE
+                        .evaluate(rem, perturbedYield, NumericPolicy.DEFAULT.mathContext()).dirtyValue(),
+                        NumericPolicy.DEFAULT.mathContext())
+                .divide(out, NumericPolicy.DEFAULT.mathContext());
+        BigDecimal exactDiff = perturbedPrice.subtract(fwd.dirtyPrice(), NumericPolicy.DEFAULT.mathContext()).abs();
+        NumericPolicy exactResPolicy = new NumericPolicy(
+                NumericPolicy.DEFAULT.precision(), NumericPolicy.DEFAULT.rounding(),
+                NumericPolicy.DEFAULT.priceScale(), NumericPolicy.DEFAULT.yieldScale(),
+                NumericPolicy.DEFAULT.riskScale(), NumericPolicy.DEFAULT.dfScale(),
+                NumericPolicy.DEFAULT.yLo(), NumericPolicy.DEFAULT.yHi(),
+                NumericPolicy.DEFAULT.yieldTol(), NumericPolicy.DEFAULT.priceTol(),
+                NumericPolicy.DEFAULT.brentXTol(), NumericPolicy.DEFAULT.agreeYieldTol(),
+                exactDiff, NumericPolicy.DEFAULT.oracleSampleRate(),
+                NumericPolicy.DEFAULT.couponRounding(), NumericPolicy.DEFAULT.tier());
+        YieldSolver sPerturbed = ctx -> SolveResult.success(perturbedYield, 4);
+        YieldSolver sTrue = ctx -> SolveResult.success(trueYield, 5);
+        OracleResult resNExact = new DualSolverOracle(sPerturbed, sTrue)
+                .solve(rem, out, fwd.dirtyPrice(), trueYield, exactResPolicy, OracleMode.ALWAYS, null)
+                .oracleResult();
+        assertThat(resNExact.verdict()).isEqualTo(OracleVerdict.AGREE);
+        assertThat(resNExact.illConditioned()).isTrue();
+        OracleResult resBExact = new DualSolverOracle(sTrue, sPerturbed)
+                .solve(rem, out, fwd.dirtyPrice(), trueYield, exactResPolicy, OracleMode.ALWAYS, null)
+                .oracleResult();
+        assertThat(resBExact.verdict()).isEqualTo(OracleVerdict.AGREE);
+        assertThat(resBExact.illConditioned()).isTrue();
+
+        // Residual mismatch on one side even when the other side matches within residualTol -> DIVERGED
+        YieldSolver cleanBrent = ctx -> SolveResult.success(new BigDecimal("0.065"), 5);
+        YieldSolver noisyNewton = ctx -> SolveResult.success(new BigDecimal("0.066"), 5);
+        OracleResult oneBadResidual = new DualSolverOracle(noisyNewton, cleanBrent)
+                .solve(rem, out, fwd.dirtyPrice(), new BigDecimal("0.0575"), NumericPolicy.DEFAULT, OracleMode.ALWAYS, null)
+                .oracleResult();
+        assertThat(oneBadResidual.verdict()).isEqualTo(OracleVerdict.DIVERGED);
+
+        OracleResult otherBadResidual = new DualSolverOracle(cleanBrent, noisyNewton)
+                .solve(rem, out, fwd.dirtyPrice(), new BigDecimal("0.0575"), NumericPolicy.DEFAULT, OracleMode.ALWAYS, null)
+                .oracleResult();
+        assertThat(otherBadResidual.verdict()).isEqualTo(OracleVerdict.DIVERGED);
+
+        // Exact unrounded pLo and pHi bracket boundary prices must NOT throw PRICE_OUT_OF_RANGE
+        MathContext mc = NumericPolicy.DEFAULT.mathContext();
+        BigDecimal exactPLo = BigDecimal.valueOf(100)
+                .multiply(com.yubi.bondengine.domain.pricing.ExactKernel.INSTANCE
+                        .evaluate(rem, NumericPolicy.DEFAULT.yLo(), mc).dirtyValue(), mc)
+                .divide(out, mc);
+        BigDecimal exactPHi = BigDecimal.valueOf(100)
+                .multiply(com.yubi.bondengine.domain.pricing.ExactKernel.INSTANCE
+                        .evaluate(rem, NumericPolicy.DEFAULT.yHi(), mc).dirtyValue(), mc)
+                .divide(out, mc);
+        OracleResult solvedAtExactPLo = new DualSolverOracle()
+                .solve(rem, out, exactPLo, NumericPolicy.DEFAULT.yLo(), NumericPolicy.DEFAULT, OracleMode.OFF, null)
+                .oracleResult();
+        assertThat(solvedAtExactPLo.yield()).isCloseTo(NumericPolicy.DEFAULT.yLo(), org.assertj.core.data.Offset.offset(new BigDecimal("1e-8")));
+        OracleResult solvedAtExactPHi = new DualSolverOracle()
+                .solve(rem, out, exactPHi, NumericPolicy.DEFAULT.yHi(), NumericPolicy.DEFAULT, OracleMode.OFF, null)
+                .oracleResult();
+        assertThat(solvedAtExactPHi.yield()).isCloseTo(NumericPolicy.DEFAULT.yHi(), org.assertj.core.data.Offset.offset(new BigDecimal("1e-8")));
     }
 
     @Test

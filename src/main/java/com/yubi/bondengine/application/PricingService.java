@@ -21,12 +21,18 @@ import com.yubi.bondengine.domain.trace.TraceBuilder;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.DistributionSummary;
 import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Per-request orchestration: normalise -> hash -> schedule cache -> compute -> trace -> persist -> publish (Section 5.4, 13.4).
  */
 public class PricingService {
+
+    private static final Logger log = LoggerFactory.getLogger(PricingService.class);
 
     private final RequestNormaliser normaliser;
     private final CalendarRegistry calendarRegistry;
@@ -73,12 +79,15 @@ public class PricingService {
         long startNanos = System.nanoTime();
         String inputHash = PricingRequestCodec.inputHash(request);
         ScheduleLookup lookup = getOrBuildSchedule(request.termSheet());
+        long tEngineStart = System.nanoTime();
         PricingEngine.PricingOutcome outcome = PricingEngine.price(
                 request, lookup.schedule(), oracle, inputHash);
+        long engineNanos = Math.max(0L, System.nanoTime() - tEngineStart);
         PricingTrace trace = TraceBuilder.build(request, outcome);
         long latencyMicros = Math.max(0L, (System.nanoTime() - startNanos) / 1_000L);
 
-        recordOracleMetrics(outcome.oracleResult());
+        recordOracleMetrics(outcome.oracleResult(), engineNanos);
+        logOracleAlert(trace.inputHash(), request.termSheet().instrumentId(), outcome.oracleResult());
         boolean tracePersisted = persistTraceAndOracleEvent(trace, outcome.oracleResult());
         publishBestEffort(request, trace, outcome);
 
@@ -105,7 +114,7 @@ public class PricingService {
         return new ScheduleLookup(generated, false);
     }
 
-    private void recordOracleMetrics(OracleResult oracleResult) {
+    private void recordOracleMetrics(OracleResult oracleResult, long engineNanos) {
         if (oracleResult == null || meterRegistry == null) {
             return;
         }
@@ -114,15 +123,46 @@ public class PricingService {
                 .tag("verdict", oracleResult.verdict().name())
                 .register(meterRegistry)
                 .increment();
+        int newtonIters = Math.max(1, oracleResult.newton().iterations());
         DistributionSummary.builder("solver_iterations")
                 .tag("solver", "newton")
                 .register(meterRegistry)
                 .record(oracleResult.newton().iterations());
         if (oracleResult.brent() != null) {
+            int brentIters = Math.max(1, oracleResult.brent().iterations());
+            long totalIters = (long) newtonIters + brentIters;
+            long newtonNanos = (engineNanos * newtonIters) / totalIters;
+            long brentNanos = Math.max(0L, engineNanos - newtonNanos);
+            Timer.builder("solver_seconds")
+                    .tag("solver", "newton")
+                    .register(meterRegistry)
+                    .record(newtonNanos, TimeUnit.NANOSECONDS);
             DistributionSummary.builder("solver_iterations")
                     .tag("solver", "brent")
                     .register(meterRegistry)
                     .record(oracleResult.brent().iterations());
+            Timer.builder("solver_seconds")
+                    .tag("solver", "brent")
+                    .register(meterRegistry)
+                    .record(brentNanos, TimeUnit.NANOSECONDS);
+        } else {
+            Timer.builder("solver_seconds")
+                    .tag("solver", "newton")
+                    .register(meterRegistry)
+                    .record(engineNanos, TimeUnit.NANOSECONDS);
+        }
+    }
+
+    private void logOracleAlert(String inputHash, String instrumentId, OracleResult oracleResult) {
+        if (oracleResult == null) {
+            return;
+        }
+        if (oracleResult.verdict() == OracleVerdict.DIVERGED) {
+            log.error("Dual-solver oracle DIVERGED inputHash={} instrumentId={} yieldGap={}",
+                    inputHash, instrumentId, oracleResult.yieldGap());
+        } else if (oracleResult.verdict() == OracleVerdict.NEWTON_FAILED_BRENT_USED) {
+            log.warn("Dual-solver primary Newton failed; Brent fallback used inputHash={} instrumentId={}",
+                    inputHash, instrumentId);
         }
     }
 

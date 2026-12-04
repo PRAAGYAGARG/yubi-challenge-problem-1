@@ -27,7 +27,6 @@ bond:
   trace:
     persist: true
   eval:
-    mode: full
     output-dir: /app/out
     seed: 20261204
     random-portfolio-size: 1000

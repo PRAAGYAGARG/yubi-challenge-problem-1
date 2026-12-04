@@ -38,3 +38,22 @@ Every genuine instance where an AI-assisted step produced flawed logic, an incor
 - **Root cause:** Git treats ignore patterns without a leading slash as matching any path component at any depth, hiding Java packages literally named `out`.
 - **Fix:** Anchored root directory patterns to `/target/` and `/out/` in `.gitignore` and committed all 20 previously hidden port, in-memory, JDBC, and Kafka source and test files.
 
+## Incident 5 — `System.nanoTime()` clock leak inside `DualSolverOracle` (PDF Audit)
+
+- **Date / Phase:** 2026-12-04, Full PDF Compliance Audit
+- **Tool / Model:** Gemini 4 Hydrogen (High)
+- **What was generated:** Added `System.nanoTime()` calls inside `domain.solver.DualSolverOracle.solve(...)` while adding per-solver timing telemetry for the Micrometer `solver_seconds` timer.
+- **How detected:** `DeterminismRulesTest.domain_must_not_use_clocks_or_randomness` (ArchUnit INV-22) failed on 6 `System.nanoTime()` call sites in `DualSolverOracle.java`.
+- **Root cause:** Placed JVM monotonic timing instrumentation in a pure `domain` class instead of the `application` orchestration boundary.
+- **Fix:** Removed clock calls and nanosecond fields from `DualSolverOracle` and `OracleResult`, and measured `PricingEngine.price` elapsed nanoseconds inside `PricingService.priceNormalised(...)` in the `application` layer.
+
+## Incident 6 — Heap exhaustion on `B6` 100,000-item batch benchmark (PDF Audit)
+
+- **Date / Phase:** 2026-12-04, Full PDF Compliance Audit
+- **Tool / Model:** Gemini 4 Hydrogen (High)
+- **What was generated:** `BenchmarkRunner.measureBatchScaling` passed all `100,000` `PricingRequest` items into a single `BatchPricingService.priceNormalisedBatch` call, retaining `100,000` full `PricingTrace` JSON trees and canonical strings simultaneously in `BatchOutcome`.
+- **How detected:** Running `docker run ... --bond.eval.mode=bench` crashed during `B6` with `java.lang.OutOfMemoryError: Java heap space` under `-XX:MaxRAMPercentage=75`.
+- **Root cause:** Exceeded the `10,000`-item per-batch design cap in a single heap-resident `BatchOutcome` list.
+- **Fix:** Partitioned `B6`'s `100,000` mixed-instrument pass into sequential `10,000`-item `BatchPricingService` chunks so each batch releases intermediate traces before the next chunk runs.
+
+

@@ -36,21 +36,22 @@ public class KafkaResultEventPublisher implements ResultEventPublisher {
         Objects.requireNonNull(trace, "trace");
         Objects.requireNonNull(outcome, "outcome");
         PricingResult res = outcome.result();
+        String oracleVerdict = outcome.oracleResult() != null && outcome.oracleResult().verdict() != null
+                ? outcome.oracleResult().verdict().name()
+                : "SKIPPED";
         JsonValue.ObjectBuilder builder = JsonValue.objectBuilder()
+                .putInt("schemaVersion", 1)
                 .putString("inputHash", trace.inputHash())
                 .putString("outputHash", trace.outputHash())
                 .putString("engineVersion", trace.engineVersion())
                 .putString("instrumentId", request.termSheet().instrumentId())
+                .putString("settlementDate", request.settlementDate().toString())
+                .putString("mode", request.mode().name())
                 .putDecimal("cleanPrice", res.cleanPrice())
                 .putDecimal("dirtyPrice", res.dirtyPrice())
-                .putDecimal("yield", res.yield());
-        if (outcome.oracleResult() != null && outcome.oracleResult().verdict() != null) {
-            builder.putString("oracleVerdict", outcome.oracleResult().verdict().name());
-        }
-        if (request.snapshotId() != null) {
-            builder.putInt("snapshotId", request.snapshotId());
-        }
+                .putDecimal("yield", res.yield())
+                .putString("oracleVerdict", oracleVerdict);
         String payload = CanonicalJson.write(builder.build());
-        kafkaTemplate.send(resultsTopic, request.termSheet().instrumentId(), payload);
+        kafkaTemplate.send(resultsTopic, trace.inputHash(), payload);
     }
 }

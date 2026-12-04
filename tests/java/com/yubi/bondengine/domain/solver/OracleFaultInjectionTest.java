@@ -81,7 +81,7 @@ class OracleFaultInjectionTest {
     }
 
     @Test
-    void bothFailedThrowsSolverFailure() {
+    void bothFailedOrVerifierFailedInAlwaysModeThrowsSolverFailure() {
         Fixture f = fixture();
         YieldSolver fail = ctx -> SolveResult.failure(1, "INJECTED_FAIL");
         DualSolverOracle oracle = new DualSolverOracle(fail, fail);
@@ -94,6 +94,13 @@ class OracleFaultInjectionTest {
 
         assertThatThrownBy(() -> oracle.solve(
                 f.rem(), f.out(), f.targetDirty(), f.guess(), NumericPolicy.DEFAULT, OracleMode.OFF, null))
+                .isInstanceOf(DomainException.class)
+                .extracting(ex -> ((DomainException) ex).code())
+                .isEqualTo(ErrorCode.SOLVER_FAILURE);
+
+        DualSolverOracle brentFailsOracle = new DualSolverOracle(new NewtonSolver(), fail);
+        assertThatThrownBy(() -> brentFailsOracle.solve(
+                f.rem(), f.out(), f.targetDirty(), f.guess(), NumericPolicy.DEFAULT, OracleMode.ALWAYS, null))
                 .isInstanceOf(DomainException.class)
                 .extracting(ex -> ((DomainException) ex).code())
                 .isEqualTo(ErrorCode.SOLVER_FAILURE);

@@ -93,6 +93,7 @@ public final class GoldenVerifier {
         int goldenCount = 0;
         double maxPriceErr = 0.0;
         double maxRelRiskErr = 0.0;
+        List<GoldenCaseResult> goldenResults = new ArrayList<>();
         TermSheet g2TermSheet = null;
         try (InputStream is = GoldenVerifier.class.getResourceAsStream("/eval/golden-cases.json")) {
             if (is == null) {
@@ -103,7 +104,16 @@ public final class GoldenVerifier {
                 goldenCount++;
                 String id = node.get("id").asText();
                 if ("G7".equals(id)) {
-                    maxPriceErr = Math.max(maxPriceErr, verifyG7(node, g2TermSheet, calendars, failures));
+                    int before = failures.size();
+                    double err = verifyG7(node, g2TermSheet, calendars, failures);
+                    maxPriceErr = Math.max(maxPriceErr, err);
+                    goldenResults.add(new GoldenCaseResult(
+                            id,
+                            "spread0=" + node.get("spread0BpsExpectedDirtyPrice").asText()
+                                    + ", spread100=" + node.get("spread100BpsExpectedDirtyPrice").asText(),
+                            err <= PRICE_TOL.doubleValue() ? "within tol" : "exceeded tol",
+                            err,
+                            failures.size() == before));
                     continue;
                 }
                 PricingDtos.PriceRequestDto dto = mapper.treeToValue(
@@ -117,21 +127,38 @@ public final class GoldenVerifier {
                 }
 
                 if ("G8".equals(id)) {
-                    verifyG8(priced.request(), calendars, failures);
+                    int before = failures.size();
+                    OracleResult g8Res = verifyG8(priced.request(), calendars, failures);
+                    boolean ok = failures.size() == before;
+                    goldenResults.add(new GoldenCaseResult(
+                            id,
+                            "illConditioned=true & AGREE",
+                            "illConditioned=" + g8Res.illConditioned() + " & " + g8Res.verdict(),
+                            ok ? 0.0 : 1.0,
+                            ok));
                     continue;
                 }
 
+                int before = failures.size();
                 JsonNode exp = node.get("expected");
                 PricingResult res = priced.outcome().result();
-                maxPriceErr = Math.max(maxPriceErr, checkAbs(id + ".cleanPrice", res.cleanPrice(), exp.get("cleanPrice"), PRICE_TOL, failures));
-                maxPriceErr = Math.max(maxPriceErr, checkAbs(id + ".dirtyPrice", res.dirtyPrice(), exp.get("dirtyPrice"), PRICE_TOL, failures));
-                maxPriceErr = Math.max(maxPriceErr, checkAbs(id + ".accruedInterest", res.accruedInterest(), exp.get("accruedInterest"), PRICE_TOL, failures));
+                double eClean = checkAbs(id + ".cleanPrice", res.cleanPrice(), exp.get("cleanPrice"), PRICE_TOL, failures);
+                double eDirty = checkAbs(id + ".dirtyPrice", res.dirtyPrice(), exp.get("dirtyPrice"), PRICE_TOL, failures);
+                double eAi = checkAbs(id + ".accruedInterest", res.accruedInterest(), exp.get("accruedInterest"), PRICE_TOL, failures);
+                double caseMaxPriceErr = Math.max(eClean, Math.max(eDirty, eAi));
+                maxPriceErr = Math.max(maxPriceErr, caseMaxPriceErr);
                 if (exp.has("modifiedDuration")) {
                     maxRelRiskErr = Math.max(maxRelRiskErr, checkRel(id + ".modifiedDuration", res.risk().modifiedDuration(), exp.get("modifiedDuration"), failures));
                     maxRelRiskErr = Math.max(maxRelRiskErr, checkRel(id + ".macaulayDuration", res.risk().macaulayDuration(), exp.get("macaulayDuration"), failures));
                     maxRelRiskErr = Math.max(maxRelRiskErr, checkRel(id + ".convexity", res.risk().convexity(), exp.get("convexity"), failures));
                     maxRelRiskErr = Math.max(maxRelRiskErr, checkRel(id + ".dv01", res.risk().dv01(), exp.get("dv01"), failures));
                 }
+                goldenResults.add(new GoldenCaseResult(
+                        id,
+                        "clean=" + exp.get("cleanPrice").asText() + ", dirty=" + exp.get("dirtyPrice").asText(),
+                        "clean=" + res.cleanPrice() + ", dirty=" + res.dirtyPrice(),
+                        caseMaxPriceErr,
+                        failures.size() == before));
             }
         }
 
@@ -142,6 +169,7 @@ public final class GoldenVerifier {
                 sampleCount,
                 maxSampleRt,
                 goldenCount,
+                goldenResults,
                 maxPriceErr,
                 maxRelRiskErr,
                 elasticityMaxErr,
@@ -180,7 +208,7 @@ public final class GoldenVerifier {
         return Math.max(e0, e100);
     }
 
-    private static void verifyG8(PricingRequest req, CalendarRegistry calendars, List<String> failures) {
+    private static OracleResult verifyG8(PricingRequest req, CalendarRegistry calendars, List<String> failures) {
         Schedule sched = ScheduleGenerator.generate(req.termSheet(), calendars);
         Remaining rem = Remaining.compute(
                 req.termSheet(), sched, req.settlementDate(), req.compoundingFrequency(), MathContext.DECIMAL128);
@@ -199,6 +227,7 @@ public final class GoldenVerifier {
             failures.add("G8 expected illConditioned=true & AGREE, got illConditioned="
                     + oracleRes.illConditioned() + " verdict=" + oracleRes.verdict());
         }
+        return oracleRes;
     }
 
     private static double verifyElasticity(
@@ -281,10 +310,19 @@ public final class GoldenVerifier {
         return rel;
     }
 
+    public record GoldenCaseResult(
+            String id,
+            String expected,
+            String actual,
+            double absDiff,
+            boolean passed) {
+    }
+
     public record GoldenReport(
             int sampleCount,
             double sampleMaxRoundTripError,
             int goldenCount,
+            List<GoldenCaseResult> goldenResults,
             double maxPriceError,
             double maxRelRiskError,
             double elasticityMaxError,

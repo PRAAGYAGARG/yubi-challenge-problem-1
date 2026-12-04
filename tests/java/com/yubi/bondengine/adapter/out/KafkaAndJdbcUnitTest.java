@@ -1,7 +1,7 @@
 package com.yubi.bondengine.adapter.out;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.yubi.bondengine.adapter.in.kafka.KafkaMarketDataConsumer;
+import com.yubi.bondengine.adapter.in.kafka.MarketDataConsumer;
 import com.yubi.bondengine.adapter.in.kafka.MarketEventJsonCodec;
 import com.yubi.bondengine.adapter.out.jdbc.JdbcFeedCursorRepository;
 import com.yubi.bondengine.adapter.out.jdbc.JdbcMarketDataRepository;
@@ -126,7 +126,16 @@ class KafkaAndJdbcUnitTest {
 
         KafkaResultEventPublisher publisher = new KafkaResultEventPublisher(template, "pricing.results");
         publisher.publish(req, trace, outcome);
-        verify(template).send(anyString(), anyString(), anyString());
+        org.mockito.ArgumentCaptor<String> payloadCaptor = org.mockito.ArgumentCaptor.forClass(String.class);
+        verify(template).send(
+                ArgumentMatchers.eq("pricing.results"),
+                ArgumentMatchers.eq(trace.inputHash()),
+                payloadCaptor.capture());
+        String publishedJson = payloadCaptor.getValue();
+        assertTrue(publishedJson.contains("\"schemaVersion\":1"));
+        assertTrue(publishedJson.contains("\"settlementDate\":\"2021-01-15\""));
+        assertTrue(publishedJson.contains("\"mode\":\"YIELD\""));
+        assertTrue(publishedJson.contains("\"oracleVerdict\":\"SKIPPED\""));
 
         KafkaDlqHandler dlq = new KafkaDlqHandler(template, "market-data.events.dlq");
         MarketEvent ev1 = MarketEvent.curvePoint("e1", "F1", 1L, "2026-12-04T09:00:00Z",
@@ -135,7 +144,7 @@ class KafkaAndJdbcUnitTest {
         verify(template).send(ArgumentMatchers.<ProducerRecord<String, String>>any());
 
         MarketDataService mdService = mock(MarketDataService.class);
-        KafkaMarketDataConsumer consumer = new KafkaMarketDataConsumer(mdService, new ObjectMapper());
+        MarketDataConsumer consumer = new MarketDataConsumer(mdService, new ObjectMapper());
         Acknowledgment ack = mock(Acknowledgment.class);
         String json = MarketEventJsonCodec.encode(new ObjectMapper(), ev1);
         consumer.onMessage(new ConsumerRecord<>("market-data.events", 0, 0L, "F1", json), ack);

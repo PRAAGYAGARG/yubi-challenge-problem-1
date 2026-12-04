@@ -6,12 +6,14 @@ import com.yubi.bondengine.domain.marketdata.MarketDataSnapshot;
 import com.yubi.bondengine.domain.marketdata.MarketEvent;
 import com.yubi.bondengine.domain.marketdata.SnapshotBuilder;
 import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -24,6 +26,7 @@ public class MarketDataService {
     private final DlqHandler dlqHandler;
     private final MeterRegistry meterRegistry;
     private final Map<String, FeedBuffer> feedStates = new ConcurrentHashMap<>();
+    private final AtomicLong lastCommitEpochMillis = new AtomicLong(0L);
 
     public MarketDataService(
             MarketDataRepository marketDataRepository,
@@ -34,6 +37,23 @@ public class MarketDataService {
         this.feedCursorRepository = Objects.requireNonNull(feedCursorRepository, "feedCursorRepository");
         this.dlqHandler = dlqHandler;
         this.meterRegistry = meterRegistry;
+        if (meterRegistry != null) {
+            Gauge.builder("market_data_age_seconds", lastCommitEpochMillis, MarketDataService::ageSecondsFromMillis)
+                    .description("Age in seconds since the last committed market-data snapshot")
+                    .register(meterRegistry);
+        }
+    }
+
+    public double marketDataAgeSeconds() {
+        return ageSecondsFromMillis(lastCommitEpochMillis);
+    }
+
+    private static double ageSecondsFromMillis(AtomicLong lastCommit) {
+        long last = lastCommit.get();
+        if (last <= 0L) {
+            return 0.0;
+        }
+        return Math.max(0.0, (System.currentTimeMillis() - last) / 1000.0);
     }
 
     @Transactional
@@ -93,6 +113,7 @@ public class MarketDataService {
                 state.lastSnapshot = saved;
                 state.lastSeq = seq;
                 state.buffer.clear();
+                lastCommitEpochMillis.set(System.currentTimeMillis());
             }
         }
     }

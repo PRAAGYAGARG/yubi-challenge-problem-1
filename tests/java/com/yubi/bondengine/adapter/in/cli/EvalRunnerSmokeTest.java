@@ -18,13 +18,58 @@ class EvalRunnerSmokeTest {
         runner.run();
 
         assertThat(runner.getExitCode()).isEqualTo(0);
-        assertThat(Files.readString(tempDir.resolve("eval-report.md")))
+        String report = Files.readString(tempDir.resolve("eval-report.md"));
+        assertThat(report)
                 .contains("RESULT: PASS")
+                .contains("Golden Verification Table (G1-G8)")
+                .contains("Oracle Verdict Histogram")
+                .contains("Replay Outcome Histogram")
                 .contains(EngineVersion.ENGINE_NUMERIC_VERSION);
         assertThat(Files.readString(tempDir.resolve("eval-report.json")))
                 .contains("\"result\"")
                 .contains("\"PASS\"");
         assertThat(Files.exists(tempDir.resolve("benchmark.json"))).isTrue();
+    }
+
+    @Test
+    void replaysSavedTraceFileFromCliFlag(@TempDir Path tempDir) throws Exception {
+        com.yubi.bondengine.domain.model.TermSheet g1 = new com.yubi.bondengine.domain.model.TermSheet(
+                "REPLAY-CLI",
+                com.yubi.bondengine.domain.model.InstrumentType.FIXED,
+                "USD",
+                java.math.BigDecimal.valueOf(100),
+                java.time.LocalDate.of(2007, 11, 15),
+                java.time.LocalDate.of(2017, 11, 15),
+                com.yubi.bondengine.domain.model.Frequency.SEMI_ANNUAL,
+                java.util.List.of(new com.yubi.bondengine.domain.model.RateStep(
+                        java.time.LocalDate.of(2007, 11, 15),
+                        new java.math.BigDecimal("0.0575"))),
+                com.yubi.bondengine.domain.daycount.DayCountConvention.THIRTY_360_US,
+                com.yubi.bondengine.domain.calendar.BusinessDayConvention.UNADJUSTED,
+                "WEEKENDS",
+                false,
+                com.yubi.bondengine.domain.model.StubRule.NONE,
+                java.util.List.of(),
+                java.math.BigDecimal.valueOf(100),
+                com.yubi.bondengine.domain.model.CouponRounding.NONE);
+        com.yubi.bondengine.domain.model.PricingRequest req =
+                com.yubi.bondengine.domain.model.PricingRequest.forYield(
+                        g1,
+                        java.time.LocalDate.of(2008, 2, 15),
+                        com.yubi.bondengine.domain.model.Frequency.SEMI_ANNUAL,
+                        new java.math.BigDecimal("0.065"),
+                        com.yubi.bondengine.domain.model.NumericPolicy.DEFAULT);
+        com.yubi.bondengine.domain.pricing.PricingEngine.PricingOutcome out =
+                com.yubi.bondengine.domain.pricing.PricingEngine.price(
+                        req, com.yubi.bondengine.domain.calendar.CalendarRegistry.defaultRegistry());
+        com.yubi.bondengine.domain.trace.PricingTrace trace =
+                com.yubi.bondengine.domain.trace.TraceBuilder.build(req, out);
+        Path traceFile = tempDir.resolve("trace.json");
+        Files.writeString(traceFile, trace.traceCanonical());
+
+        EvalRunner runner = new EvalRunner(tempDir, 20261204L, "full");
+        runner.run("--replay-file", traceFile.toString());
+        assertThat(runner.getExitCode()).isZero();
     }
 
     @Test

@@ -13,12 +13,12 @@ import com.yubi.bondengine.application.ReplayService;
 import com.yubi.bondengine.application.RequestNormaliser;
 import com.yubi.bondengine.application.port.out.FeedCursorRepository;
 import com.yubi.bondengine.application.port.out.MarketDataRepository;
+import com.yubi.bondengine.application.port.out.TraceRepository;
 import com.yubi.bondengine.domain.calendar.BusinessDayConvention;
 import com.yubi.bondengine.domain.calendar.CalendarRegistry;
 import com.yubi.bondengine.domain.daycount.DayCountConvention;
 import com.yubi.bondengine.domain.marketdata.MarketDataSnapshot;
 import com.yubi.bondengine.domain.marketdata.MarketEvent;
-import com.yubi.bondengine.domain.marketdata.SnapshotBuilder;
 import com.yubi.bondengine.domain.model.CouponRounding;
 import com.yubi.bondengine.domain.model.Frequency;
 import com.yubi.bondengine.domain.model.InstrumentType;
@@ -29,11 +29,14 @@ import com.yubi.bondengine.domain.model.RateStep;
 import com.yubi.bondengine.domain.model.StubRule;
 import com.yubi.bondengine.domain.solver.DualSolverOracle;
 import com.yubi.bondengine.domain.solver.OracleMode;
+import com.yubi.bondengine.domain.trace.JsonValue;
 import com.yubi.bondengine.domain.trace.PricingTrace;
 import com.yubi.bondengine.domain.trace.ReplayOutcome;
+import com.yubi.bondengine.domain.trace.ReplayVerifier;
 import com.yubi.bondengine.domain.trace.Sha256;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -49,21 +52,27 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.ExitCodeGenerator;
-import org.springframework.context.annotation.Profile;
+import org.springframework.context.annotation.Condition;
+import org.springframework.context.annotation.ConditionContext;
+import org.springframework.context.annotation.Conditional;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
+import org.springframework.core.type.AnnotatedTypeMetadata;
 import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 import org.springframework.stereotype.Component;
 
 /**
- * Self-verifying CLI entry point for {@code eval} profile (Section 14.3, 15.5, 15.6).
+ * Self-verifying CLI entry point active in {@code eval} profile or when {@code bond.eval.mode} / {@code --replay-file} is set (Section 7.6, 14.6).
  */
 @Component
-@Profile("eval")
+@Conditional(EvalRunner.EvalActivationCondition.class)
 public class EvalRunner implements CommandLineRunner, ExitCodeGenerator {
 
     private final Path outputDir;
     private final long seed;
     private final String mode;
     private final String inputPath;
+    private final String replayFileProp;
     private final int portfolioSize;
 
     private final PricingService pricingService;
@@ -82,6 +91,7 @@ public class EvalRunner implements CommandLineRunner, ExitCodeGenerator {
             @Value("${bond.eval.seed:20261204}") long seed,
             @Value("${bond.eval.mode:full}") String mode,
             @Value("${bond.eval.input:}") String inputPath,
+            @Value("${replay-file:}") String replayFileProp,
             @Value("${bond.eval.random-portfolio-size:1000}") int portfolioSize,
             PricingService pricingService,
             BatchPricingService batchPricingService,
@@ -94,6 +104,7 @@ public class EvalRunner implements CommandLineRunner, ExitCodeGenerator {
         this.seed = seed;
         this.mode = mode == null ? "full" : mode.trim().toLowerCase();
         this.inputPath = inputPath;
+        this.replayFileProp = replayFileProp;
         this.portfolioSize = Math.max(10, portfolioSize);
         this.pricingService = pricingService;
         this.batchPricingService = batchPricingService;
@@ -112,6 +123,7 @@ public class EvalRunner implements CommandLineRunner, ExitCodeGenerator {
         this.seed = seed;
         this.mode = mode == null ? "full" : mode.trim().toLowerCase();
         this.inputPath = "";
+        this.replayFileProp = "";
         this.portfolioSize = 1000;
         this.calendarRegistry = CalendarRegistry.defaultRegistry();
 
@@ -148,6 +160,11 @@ public class EvalRunner implements CommandLineRunner, ExitCodeGenerator {
     @Override
     public void run(String... args) {
         try {
+            String replayFile = resolveReplayFileArg(args, replayFileProp);
+            if (replayFile != null && !replayFile.isBlank()) {
+                runReplayFile(replayFile);
+                return;
+            }
             switch (mode) {
                 case "bench" -> runBenchOnly();
                 case "input" -> runInputFile();
@@ -159,15 +176,38 @@ public class EvalRunner implements CommandLineRunner, ExitCodeGenerator {
         }
     }
 
+    private static String resolveReplayFileArg(String[] args, String propValue) {
+        if (args != null) {
+            for (int i = 0; i < args.length; i++) {
+                String a = args[i];
+                if ("--replay-file".equals(a) && i + 1 < args.length) {
+                    return args[i + 1];
+                }
+                if (a != null && a.startsWith("--replay-file=")) {
+                    return a.substring("--replay-file=".length());
+                }
+            }
+        }
+        return propValue;
+    }
+
+    private void runReplayFile(String replayPath) throws Exception {
+        String traceJson = Files.readString(Path.of(replayPath), StandardCharsets.UTF_8);
+        ReplayVerifier.ReplayResult res = replayService.replayTraceJson(traceJson);
+        System.out.println(objectMapper.writerWithDefaultPrettyPrinter()
+                .writeValueAsString(DtoMapper.toReplayResponse(res)));
+        exitCode = res.outcome() == ReplayOutcome.MATCH ? 0 : 1;
+    }
+
     private void runBenchOnly() {
         List<PricingRequest> pool = RandomPortfolio.generate(seed, Math.min(200, portfolioSize), calendarRegistry);
-        BenchmarkRunner.BenchmarkSuite suite = BenchmarkRunner.run(
-                pool, pricingService, batchPricingService, replayService, calendarRegistry, true);
+        BenchmarkRunner.BenchmarkSuite suite = BenchmarkRunner.run(pool, calendarRegistry, true);
         ReportWriter.writeBenchmarkJson(outputDir, suite, objectMapper);
         for (BenchmarkRunner.BenchmarkEntry b : suite.entries()) {
-            System.out.printf("%s (%s): ops=%d p50=%.2fus p95=%.2fus p99=%.2fus throughput=%.0f/s%n",
+            System.out.printf("%s (%s): ops=%d mean=%.2fus p50=%.2fus p95=%.2fus p99=%.2fus throughput=%.0f/s cv=%.2f%%%n",
                     b.id(), b.description(), b.operations(),
-                    b.p50Micros(), b.p95Micros(), b.p99Micros(), b.throughputOpsPerSec());
+                    b.meanMicros(), b.p50Micros(), b.p95Micros(), b.p99Micros(),
+                    b.throughputOpsPerSec(), b.cvPercent());
         }
         exitCode = 0;
     }
@@ -220,14 +260,19 @@ public class EvalRunner implements CommandLineRunner, ExitCodeGenerator {
         List<PricingTrace> allTraces = new ArrayList<>(golden.traces().size() + audit.traces().size());
         allTraces.addAll(golden.traces());
         allTraces.addAll(audit.traces());
-        int replayMatches = 0;
+        int replayMatch = 0;
+        int replayMismatch = 0;
+        int replayVersionMismatch = 0;
         for (PricingTrace t : allTraces) {
-            if (replayService.replayTraceJson(t.traceCanonical()).outcome() == ReplayOutcome.MATCH) {
-                replayMatches++;
+            ReplayOutcome outcome = replayService.replayTraceJson(t.traceCanonical()).outcome();
+            switch (outcome) {
+                case MATCH -> replayMatch++;
+                case MISMATCH -> replayMismatch++;
+                case ENGINE_VERSION_MISMATCH -> replayVersionMismatch++;
             }
         }
-        if (replayMatches != allTraces.size()) {
-            failures.add("Replay mismatches: " + (allTraces.size() - replayMatches) + " of " + allTraces.size());
+        if (replayMatch != allTraces.size()) {
+            failures.add("Replay mismatches: " + (allTraces.size() - replayMatch) + " of " + allTraces.size());
         }
 
         // Step 6: 5,000 requests sequential vs BatchPricingService parity
@@ -315,14 +360,13 @@ public class EvalRunner implements CommandLineRunner, ExitCodeGenerator {
         }
 
         // Step 9: Benchmark suite B1-B8 (reduced eval budget)
-        BenchmarkRunner.BenchmarkSuite benchmarks = BenchmarkRunner.run(
-                portfolio, pricingService, batchPricingService, replayService, calendarRegistry, false);
+        BenchmarkRunner.BenchmarkSuite benchmarks = BenchmarkRunner.run(portfolio, calendarRegistry, false);
 
         boolean passed = failures.isEmpty();
         long elapsedMs = System.currentTimeMillis() - t0;
         ReportWriter.writeEvalReports(
                 outputDir, seed, mode, passed, elapsedMs,
-                golden, audit, allTraces.size(), replayMatches,
+                golden, audit, replayMatch, replayMismatch, replayVersionMismatch,
                 batchMatched, fiveK.size(), curveInputHashes.size(), curveReplayMatched,
                 benchmarks, failures, objectMapper);
         exitCode = passed ? 0 : 1;
@@ -333,12 +377,27 @@ public class EvalRunner implements CommandLineRunner, ExitCodeGenerator {
         return exitCode;
     }
 
+    static final class EvalActivationCondition implements Condition {
+        @Override
+        public boolean matches(ConditionContext context, AnnotatedTypeMetadata metadata) {
+            Environment env = context.getEnvironment();
+            if (env.acceptsProfiles(Profiles.of("eval"))) {
+                return true;
+            }
+            String modeProp = env.getProperty("bond.eval.mode");
+            if (modeProp != null && !modeProp.isBlank()) {
+                return true;
+            }
+            String replayProp = env.getProperty("replay-file");
+            return replayProp != null && !replayProp.isBlank();
+        }
+    }
+
     /**
      * Minimal self-contained in-memory store used ONLY by the 3-arg unit-test constructor.
      */
     private static final class StandaloneStores
-            implements MarketDataRepository, FeedCursorRepository,
-            com.yubi.bondengine.application.port.out.TraceRepository {
+            implements MarketDataRepository, FeedCursorRepository, TraceRepository {
 
         private final Map<Long, MarketDataSnapshot> snapshots = new ConcurrentHashMap<>();
         private final Map<String, MarketDataSnapshot> latestByFeed = new ConcurrentHashMap<>();
@@ -372,9 +431,8 @@ public class EvalRunner implements CommandLineRunner, ExitCodeGenerator {
 
         @Override
         public void saveIfAbsent(PricingTrace trace) {
-            Long sid = SnapshotBuilder.class != null && trace.traceJson().get("marketData")
-                    instanceof com.yubi.bondengine.domain.trace.JsonValue.JsonObject md
-                    && md.get("snapshotId") instanceof com.yubi.bondengine.domain.trace.JsonValue.JsonInteger id
+            Long sid = trace.traceJson().get("marketData") instanceof JsonValue.JsonObject md
+                    && md.get("snapshotId") instanceof JsonValue.JsonInteger id
                     ? id.value()
                     : null;
             traces.putIfAbsent(trace.inputHash(), new StoredTrace(

@@ -4,8 +4,11 @@ import com.yubi.bondengine.domain.error.DomainException;
 import com.yubi.bondengine.domain.error.ErrorCode;
 import com.yubi.bondengine.domain.model.EngineVersion;
 import jakarta.servlet.FilterChain;
+import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -162,16 +165,107 @@ public class GlobalExceptionHandler {
             response.setHeader("X-Engine-Version", EngineVersion.ENGINE_NUMERIC_VERSION);
             long contentLength = request.getContentLengthLong();
             if (contentLength > MAX_BODY_BYTES) {
-                response.setStatus(HttpStatus.PAYLOAD_TOO_LARGE.value());
-                response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
-                String json = "{\"type\":\"https://bond-engine/errors/payload-too-large\","
-                        + "\"title\":\"Payload too large\",\"status\":413,\"code\":\"VALIDATION_ERROR\","
-                        + "\"detail\":\"Request body exceeds 5 MB limit\",\"instance\":\""
-                        + request.getRequestURI() + "\"}";
-                response.getOutputStream().write(json.getBytes(StandardCharsets.UTF_8));
+                writePayloadTooLarge(request, response);
                 return;
             }
-            filterChain.doFilter(request, response);
+            try {
+                filterChain.doFilter(new BoundedBodyRequestWrapper(request, MAX_BODY_BYTES), response);
+            } catch (PayloadTooLargeException ex) {
+                if (!response.isCommitted()) {
+                    response.resetBuffer();
+                    writePayloadTooLarge(request, response);
+                }
+            }
+        }
+
+        private static void writePayloadTooLarge(HttpServletRequest request, HttpServletResponse response)
+                throws IOException {
+            response.setHeader("X-Engine-Version", EngineVersion.ENGINE_NUMERIC_VERSION);
+            response.setStatus(HttpStatus.PAYLOAD_TOO_LARGE.value());
+            response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
+            String instance = escapeJson(request.getRequestURI());
+            String json = "{\"type\":\"https://bond-engine/errors/payload-too-large\","
+                    + "\"title\":\"Payload too large\",\"status\":413,\"code\":\"VALIDATION_ERROR\","
+                    + "\"detail\":\"Request body exceeds 5 MB limit\",\"instance\":\""
+                    + instance + "\"}";
+            response.getOutputStream().write(json.getBytes(StandardCharsets.UTF_8));
+        }
+
+        private static String escapeJson(String raw) {
+            if (raw == null) {
+                return "";
+            }
+            StringBuilder sb = new StringBuilder(raw.length());
+            for (int i = 0; i < raw.length(); i++) {
+                char c = raw.charAt(i);
+                if (c == '"' || c == '\\') {
+                    sb.append('\\').append(c);
+                } else if (c >= 0x20) {
+                    sb.append(c);
+                }
+            }
+            return sb.toString();
+        }
+    }
+
+    private static final class PayloadTooLargeException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        private PayloadTooLargeException() {
+            super("Request body exceeds 5 MB limit");
+        }
+    }
+
+    private static final class BoundedBodyRequestWrapper extends HttpServletRequestWrapper {
+        private final int maxBytes;
+
+        private BoundedBodyRequestWrapper(HttpServletRequest request, int maxBytes) {
+            super(request);
+            this.maxBytes = maxBytes;
+        }
+
+        @Override
+        public ServletInputStream getInputStream() throws IOException {
+            ServletInputStream delegate = super.getInputStream();
+            return new ServletInputStream() {
+                private long readCount = 0L;
+
+                @Override
+                public int read() throws IOException {
+                    int b = delegate.read();
+                    if (b != -1 && ++readCount > maxBytes) {
+                        throw new PayloadTooLargeException();
+                    }
+                    return b;
+                }
+
+                @Override
+                public int read(byte[] b, int off, int len) throws IOException {
+                    int n = delegate.read(b, off, len);
+                    if (n > 0) {
+                        readCount += n;
+                        if (readCount > maxBytes) {
+                            throw new PayloadTooLargeException();
+                        }
+                    }
+                    return n;
+                }
+
+                @Override
+                public boolean isFinished() {
+                    return delegate.isFinished();
+                }
+
+                @Override
+                public boolean isReady() {
+                    return delegate.isReady();
+                }
+
+                @Override
+                public void setReadListener(ReadListener readListener) {
+                    delegate.setReadListener(readListener);
+                }
+            };
         }
     }
 }

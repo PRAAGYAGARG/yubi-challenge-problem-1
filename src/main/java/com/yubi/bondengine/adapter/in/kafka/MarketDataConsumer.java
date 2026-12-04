@@ -13,16 +13,16 @@ import org.springframework.kafka.support.Acknowledgment;
 import org.springframework.stereotype.Component;
 
 /**
- * Inbound Kafka consumer ingesting {@code market-data.events} with manual post-commit acknowledgment (Section 10.4, 10.5).
+ * Inbound Kafka consumer ingesting {@code market-data.events} with manual post-commit acknowledgment (Section 10.4, 10.5, 13.3).
  */
 @Component
 @Profile({"stack", "integration"})
-public class KafkaMarketDataConsumer {
+public class MarketDataConsumer {
 
     private final MarketDataService marketDataService;
     private final ObjectMapper objectMapper;
 
-    public KafkaMarketDataConsumer(MarketDataService marketDataService, ObjectMapper objectMapper) {
+    public MarketDataConsumer(MarketDataService marketDataService, ObjectMapper objectMapper) {
         this.marketDataService = Objects.requireNonNull(marketDataService, "marketDataService");
         this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper");
     }
