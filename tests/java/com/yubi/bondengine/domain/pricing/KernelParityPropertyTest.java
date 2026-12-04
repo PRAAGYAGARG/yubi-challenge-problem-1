@@ -29,7 +29,7 @@ import org.assertj.core.data.Offset;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Monotonicity (INV-04) and FAST vs EXACT + ReferencePricer parity (INV-09) property tests.
+ * Monotonicity (INV-06) and FAST vs EXACT + ReferencePricer parity (INV-03) property tests.
  */
 class KernelParityPropertyTest {
 

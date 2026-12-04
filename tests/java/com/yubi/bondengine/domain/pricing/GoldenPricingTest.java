@@ -294,6 +294,26 @@ class GoldenPricingTest {
         assertThat(r.cleanPrice()).isCloseTo(BigDecimal.valueOf(100), PAR_TOL);
     }
 
+    @Test
+    void settlementOnMidLifeCouponDateHasZeroAccruedAndParCleanPrice() {
+        TermSheet g1 = new TermSheet(
+                "COUPON-DATE-MID", InstrumentType.FIXED, "USD", BigDecimal.valueOf(100),
+                LocalDate.of(2007, 11, 15), LocalDate.of(2017, 11, 15),
+                Frequency.SEMI_ANNUAL,
+                List.of(new RateStep(LocalDate.of(2007, 11, 15), new BigDecimal("0.0575"))),
+                DayCountConvention.THIRTY_360_US, BusinessDayConvention.UNADJUSTED,
+                "WEEKENDS", false, StubRule.NONE, List.of(),
+                BigDecimal.valueOf(100), CouponRounding.NONE);
+        PricingEngine.PricingOutcome out = PricingEngine.price(
+                PricingRequest.forYield(g1, LocalDate.of(2008, 5, 15), Frequency.SEMI_ANNUAL,
+                        new BigDecimal("0.0575"), NumericPolicy.DEFAULT),
+                CALENDARS);
+        assertThat(out.remaining().flows()).hasSize(19);
+        assertThat(out.result().accruedInterest()).isEqualByComparingTo("0");
+        assertThat(out.result().cleanPrice()).isCloseTo(BigDecimal.valueOf(100), PAR_TOL);
+        assertThat(out.result().dirtyPrice()).isCloseTo(out.result().cleanPrice(), PAR_TOL);
+    }
+
     @Property(tries = 500)
     void zeroCouponOnSyntheticGridMatchesClosedForm(
             @ForAll Frequency compoundingFreq,

@@ -31,7 +31,7 @@ Windows PowerShell:
 docker build -t yubi-bond-engine:1.0.0 .; if ($?) { docker run --rm -v "${PWD}\out:/app/out" yubi-bond-engine:1.0.0 }
 ```
 
-- **Expected duration:** ~33 s container `eval` run on warm Docker layer cache; ~175 s total including cold `--no-cache` image build (`<= 180 s` budget).
+- **Expected duration:** `66 s` cold `make run` on GitHub Actions `ubuntu-24.04` (`<= 180 s` mandate); `~23 s` inside `EvalRunner` (`~30 s` container run on warm Docker layer cache).
 - **Expected final output line:** `RESULT: PASS` (artifacts written to `out/eval-report.md`, `out/eval-report.json`, and `out/benchmark.json`).
 
 ---
@@ -162,8 +162,8 @@ make mutation          # PIT mutation testing over domain.. packages
 ```
 
 Measured verification results:
-- **Unit, Property & ArchUnit Suite:** `87` tests run, `0` failures, `0` skipped; **JaCoCo** overall instruction coverage `93.21%` (branch `78.22%`), `domain` instruction coverage `97.22%` (branch `88.25%`).
-- **PIT Mutation Testing:** `794 / 1,046` domain mutations killed (`76%` overall, `96%` mutated line coverage); `DualSolverOracle` achieves `23 / 23` (`100%`) killed with zero surviving comparison mutants.
+- **Unit, Property & ArchUnit Suite (`mvn -B clean verify`):** `88` tests run across JUnit 5, jqwik, and ArchUnit (`0` failures, `0` skipped, separate from the `3` Testcontainers integration suites under `-Pintegration`); **JaCoCo** overall instruction coverage `93.21%` (branch `78.22%`), `domain` instruction coverage `97.22%` (branch `88.25%`).
+- **PIT Mutation Testing:** `794 / 1,046` (`76%`) domain mutations killed (`96%` mutated line coverage); `DualSolverOracle` achieves `23 / 23` (`100%`) killed with zero surviving comparison mutants.
 
 | Invariant | Description | Verified By |
 |---|---|---|
@@ -194,7 +194,7 @@ Measured verification results:
 
 ## 8. Benchmarks
 
-Measured inside Docker (`bond-engine:local --bond.eval.mode=bench`, Linux `amd64`, **AMD Ryzen 7 7445HS**, `12` logical cores, OpenJDK `21.0.13.1+2-LTS`, flags `-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError`, max heap `5100 MB`, cgroup CPU/mem `max`, `out/benchmark.json`):
+Measured inside Docker (`yubi-bond-engine:1.0.0 --bond.eval.mode=bench`, Linux `amd64`, **AMD Ryzen 7 7445HS**, `12` logical cores, OpenJDK `21.0.13.1+2-LTS`, flags `-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError`, max heap `5100 MB`, cgroup CPU/mem `max`, `out/benchmark.json`):
 
 | ID | Description | Ops | Mean (us) | p50 (us) | p95 (us) | p99 (us) | Max (us) | Throughput (ops/s) | StdDev | CV (%) | Heap (MB) | GC Pause (ms) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -222,7 +222,7 @@ Re-run benchmarks locally with `make bench`.
 
 ## 9. Configuration
 
-All application properties (Appendix B) with defaults in [`application.yml`](src/main/resources/application.yml) and [`application-eval.yml`](src/main/resources/application-eval.yml):
+All application properties and defaults in [`application.yml`](src/main/resources/application.yml) and [`application-eval.yml`](src/main/resources/application-eval.yml):
 
 | Property | Default | Description |
 |---|---|---|
@@ -278,16 +278,16 @@ All application properties (Appendix B) with defaults in [`application.yml`](src
 
 ## 11. Design Decisions & Known Limitations
 
-| ID | Decision | Rationale |
+| Area | Decision | Rationale |
 |---|---|---|
-| ADR-01 | Hexagonal modular monolith | Clean domain isolation verified by ArchUnit without RPC serialization overhead |
-| ADR-02 | Java 21 + Spring Boot 3.5 | Mature JDBC/Kafka/Prometheus/OpenAPI ecosystem with strong BigDecimal library support |
-| ADR-03 | `BigDecimal` `DECIMAL128` + IEEE-754 dual tiers | Deterministic cross-JVM exactness (`EXACT`) alongside 5.5x faster `FAST` analytics |
-| ADR-04 | Safeguarded Newton + Brent dual-solver oracle | Fast quadratic convergence with guaranteed bracketed fallback and divergence alerts |
-| ADR-05 | Content-addressed SHA-256 JSON traces | Immutable bit-exact auditability and deterministic historical replay |
-| ADR-06 | Manual-ack Kafka + PostgreSQL transactional snapshots | Atomic cursor advancement and fail-closed sequence-gap DLQ isolation |
+| Structure | Hexagonal modular monolith | Clean domain isolation verified by ArchUnit without RPC serialization overhead |
+| Stack | Java 21 + Spring Boot 3.5 | Mature JDBC/Kafka/Prometheus/OpenAPI ecosystem with strong `BigDecimal` library support |
+| Precision | `BigDecimal` `DECIMAL128` + IEEE-754 dual tiers | Deterministic cross-JVM exactness (`EXACT`) alongside 5.5x faster `FAST` analytics |
+| Oracle | Safeguarded Newton + Brent dual-solver oracle | Fast quadratic convergence with guaranteed bracketed fallback and divergence alerts |
+| Auditability | Content-addressed SHA-256 JSON traces | Immutable bit-exact auditability and deterministic historical replay |
+| Streaming | Manual-ack Kafka + PostgreSQL transactional snapshots | Atomic cursor advancement and fail-closed sequence-gap DLQ isolation |
 
-**Known Limitations (Section 18.1):**
+**Known Limitations:**
 - Floating-rate notes, callable/putable options, inflation-linked cash flows, and tax/transaction-cost adjustments are out of scope (`UNSUPPORTED_COMBINATION`).
 - Bond schedules exceeding 100 years / 1,200 periods are rejected cleanly (`UNSUPPORTED_COMBINATION`).
 - Holiday calendars are static CSV files bundled in resources rather than live external holiday feeds.

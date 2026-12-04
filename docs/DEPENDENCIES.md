@@ -1,6 +1,6 @@
 # Pinned Dependencies and Container Digests
 
-All versions satisfy Section 12 supply-chain policy: highest stable release at least 14 days old as of `2026-12-04` (released on or before `2026-11-20`), verified against Maven Central / Docker Hub.
+All versions satisfy the pinned supply-chain stability rule: highest stable release at least 14 days old as of `2026-12-04` (released on or before `2026-11-20`), verified against Maven Central and Docker Hub.
 
 ## Maven Artifacts
 
