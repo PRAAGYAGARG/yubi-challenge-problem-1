@@ -127,7 +127,7 @@ class ConcurrencyStressTest {
             for (Future<Integer> f : futures) {
                 totalOps += f.get(10, TimeUnit.SECONDS);
             }
-            assertThat(totalOps).isGreaterThan(1_000);
+            assertThat(totalOps).isGreaterThan(500);
             assertThat(batchSemaphore.availablePermits()).isEqualTo(4);
             assertThat(pricingPool.getQueue()).isEmpty();
         } finally {

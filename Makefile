@@ -5,6 +5,8 @@ M2_DIR ?= $(if $(HOME),$(HOME),$(USERPROFILE))/.m2
 .PHONY: run test test-integration stack-up stack-down run-stack bench mutation check clean
 
 run:
+	mkdir -p "$(CURDIR)/out"
+	chmod 777 "$(CURDIR)/out"
 	docker build -t $(IMAGE) .
 	docker run --rm -v "$(CURDIR)/out:/app/out" $(IMAGE)
 
@@ -25,6 +27,8 @@ run-stack:
 	bash scripts/verify-stack.sh ; status=$$?; "$(MAKE)" stack-down; exit $$status
 
 bench:
+	mkdir -p "$(CURDIR)/out"
+	chmod 777 "$(CURDIR)/out"
 	docker run --rm -v "$(CURDIR)/out:/app/out" $(IMAGE) --bond.eval.mode=bench
 
 mutation:
