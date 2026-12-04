@@ -2,7 +2,7 @@
 **Candidate Name:** Praagya Garg  
 **Institution & Roll Identifier:** VIT Vellore | 23BCT0016  
 **GitHub Repository Link:** https://github.com/PRAAGYAGARG/yubi-challenge-problem-1  
-**Target Commit Hash:** `c0ab183b6a68f8386ec2acffb11e72db55913827` (code freeze; `HEAD` updates only this file)
+**Target Commit Hash:** `b85ef27abfb8214df46b0d0b0223374310aad95c` (code freeze; `HEAD` updates only this file)
 
 ---
 
