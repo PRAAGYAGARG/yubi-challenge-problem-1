@@ -4,7 +4,7 @@ WORKDIR /w
 COPY pom.xml ./
 RUN mvn -B -ntp -q -Dmaven.artifact.threads=16 -DincludeScope=runtime dependency:resolve
 COPY src ./src
-RUN mvn -B -ntp -q -Dmaven.test.skip=true package
+RUN mvn -B -ntp -q -Dmaven.artifact.threads=16 -Dmaven.test.skip=true package
 
 FROM eclipse-temurin:21-jre@sha256:6685f53f44eb3e4878625c6995e05384066e9d400df2eb18fcc7888740492ec7
 RUN useradd --system --uid 10001 --no-create-home app \

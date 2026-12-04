@@ -64,10 +64,10 @@ public final class BenchmarkRunner {
             List<PricingRequest> samplePool,
             CalendarRegistry calendars,
             boolean fullBenchBudget) {
-        int warmupRounds = fullBenchBudget ? 8 : 3;
-        int warmupOps = fullBenchBudget ? 2_500 : 250;
-        int measureRounds = fullBenchBudget ? 8 : 4;
-        int measureOps = fullBenchBudget ? 10_000 : 300;
+        int warmupRounds = fullBenchBudget ? 8 : 2;
+        int warmupOps = fullBenchBudget ? 2_500 : 120;
+        int measureRounds = fullBenchBudget ? 8 : 3;
+        int measureOps = fullBenchBudget ? 10_000 : 200;
 
         // Canonical 20-flow semi-annual fixed bond (G1 template, 2008-02-15 -> 2017-11-15)
         TermSheet bond20 = new TermSheet(
@@ -151,7 +151,7 @@ public final class BenchmarkRunner {
                 new BigDecimal("0.055"), NumericPolicy.DEFAULT.withTier(Tier.EXACT));
 
         // Pre-warm C2 JIT across all kernels, schedule generation, oracle, and trace hashing before measuring B1..B8
-        int preWarmCount = fullBenchBudget ? 8_000 : 2_000;
+        int preWarmCount = fullBenchBudget ? 8_000 : 400;
         long warmSink = 0L;
         for (int i = 0; i < preWarmCount; i++) {
             warmSink ^= PricingEngine.price(b1ExactYield, cachedSched20).result().cleanPrice().unscaledValue().intValue();
@@ -290,7 +290,7 @@ public final class BenchmarkRunner {
                 b5Details));
 
         // B6: Mixed batch across threads {1, 2, 4, availableProcessors}
-        int batchCount = fullBenchBudget ? 100_000 : 1_000;
+        int batchCount = fullBenchBudget ? 100_000 : 500;
         List<PricingRequest> mixedBatch = RandomPortfolio.enrichForThroughputMix(samplePool, batchCount, 20261204L);
         entries.add(measureBatchScaling("B6", batchCount, mixedBatch, calendars, benchCache, fullBenchBudget));
 
