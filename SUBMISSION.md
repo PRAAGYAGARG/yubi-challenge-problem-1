@@ -2,7 +2,7 @@
 **Candidate Name:** Praagya Garg  
 **Institution & Roll Identifier:** VIT Vellore | 23BCT0016  
 **GitHub Repository Link:** https://github.com/PRAAGYAGARG/yubi-challenge-problem-1  
-**Target Commit Hash:** `14bb327bf71a50a3ee40df2f23fb51f33875f9a2` (code freeze; `HEAD` updates only this file)
+**Target Commit Hash:** `14bb327bf71a50a3ee40df2f23fb51f33875f9a2` (code freeze; the submitted commit differs only in this line)
 
 ---
 
@@ -36,7 +36,7 @@ All 22 invariants (`INV-01`–`INV-22`) pass across `88` Surefire tests (JUnit 5
 - **Benchmarks:** `B1` (`EXACT` cached) `109.36 us` (`7,437/s`); `B2` (`FAST`) `19.90 us` (`36,547/s`, `max diff 8.63e-15`); `B3` (uncached) `167.41 us`; `B4` (`OFF`/`SAMPLED`/`ALWAYS`) `585.7`/`590.6`/`2,810.6 us`; `B5` (trace build) `+188.8 us`; `B6` (`100k` batch) `52.06 s` (1t) -> `15.32 s` (12t, `3.40x`, `6,561/s`); `B7` (`CURVE`) `392.47 us`; `B8` (`360-flow`) `782.60 us`. JaCoCo: `93.21%` overall / `97.22%` domain.
 
 ## 7. Trade-Off Analysis & Scalability Limits
-Java 21 / Spring Boot `3.5.16` trades slightly higher base memory for deterministic `BigDecimal` math and transactional Postgres/Kafka reliability. Enforced caps reject `> 100`-year schedules, `> 10,000`-item HTTP batches, and `> 5 MB` bodies. Empirical `B6` profiling (`54,393 ms` cumulative GC pause, `1,163 MB` heap, `0.28` efficiency at 12 threads) shows full `PricingTrace` JSON tree allocation dominates 10x CPU/memory scaling ahead of database I/O. Remediation skips JSON DOM materialization when `includeTrace=false` (streaming SHA-256 directly), batches async trace writes, and shards Kafka feeds across partitions.
+Java 21 / Spring Boot `3.5.16` trades slightly higher base memory for deterministic `BigDecimal` math and transactional Postgres/Kafka reliability. Enforced caps reject `> 100`-year schedules, `> 10,000`-item HTTP batches, and `> 5 MB` bodies. Empirical `B6` profiling (`54,393 ms` cumulative GC pause, `1,163 MB` heap, `0.28` efficiency at 12 threads, run under in-memory `eval` without a live database) shows `PricingTrace` JSON tree allocation limits 10x CPU/memory scaling; with `DataSource` and Kafka enabled at production scale, synchronous trace writes and single-partition ingestion would add I/O limits. Remediation skips JSON DOM materialization when `includeTrace=false` (streaming SHA-256 directly), batches async trace writes, and shards Kafka feeds across partitions.
 
 ## 8. AI Assistance Audit Log (Mandatory)
 Gemini assisted development under continuous ArchUnit, jqwik, PIT, and Docker checks. During validation, an AI-authored `FastKernel.evaluate` implementation called `prepare(remaining, ONE)`, scaling dirty value by `100` before `PricingEngine` multiplied by `100/outstanding` again — caught immediately by `KernelParityPropertyTest` (`9,999.44` error) and fixed via `prepareWithScale(remaining, 1.0)`. Five additional resolved defects are logged in [`docs/AI_AUDIT_LOG.md`](docs/AI_AUDIT_LOG.md).
