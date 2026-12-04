@@ -21,8 +21,8 @@ stack-down:
 	docker compose down -v
 
 run-stack:
-	$(MAKE) stack-up
-	bash scripts/verify-stack.sh ; status=$$?; $(MAKE) stack-down; exit $$status
+	"$(MAKE)" stack-up
+	bash scripts/verify-stack.sh ; status=$$?; "$(MAKE)" stack-down; exit $$status
 
 bench:
 	docker run --rm -v "$(CURDIR)/out:/app/out" $(IMAGE) --bond.eval.mode=bench

@@ -30,6 +30,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 
 /**
  * Wires application services and profile-appropriate outbound adapters (Section 5.3, 13.3).
@@ -50,6 +51,7 @@ public class ProfileConfig {
     }
 
     @Bean
+    @Profile("!stack & !integration")
     @ConditionalOnMissingBean(InMemoryEventBus.class)
     public InMemoryEventBus inMemoryEventBus() {
         return new InMemoryEventBus();
