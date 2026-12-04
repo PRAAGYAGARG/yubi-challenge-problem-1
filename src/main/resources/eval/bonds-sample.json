@@ -1,0 +1,273 @@
+[
+  {
+    "termSheet": {
+      "instrumentId": "SMP-FIXED-30360US",
+      "type": "FIXED",
+      "currency": "USD",
+      "faceValue": "100",
+      "issueDate": "2020-01-15",
+      "maturityDate": "2027-01-15",
+      "couponFrequency": "SEMI_ANNUAL",
+      "couponRates": [{"effectiveFrom": "2020-01-15", "rate": "0.0625"}],
+      "dayCount": "THIRTY_360_US",
+      "businessDayConvention": "UNADJUSTED",
+      "calendarId": "WEEKENDS",
+      "endOfMonth": false,
+      "stubRule": "NONE",
+      "redemptionPercent": "100"
+    },
+    "settlementDate": "2024-03-10",
+    "compoundingFrequency": 2,
+    "pricing": {"mode": "YIELD", "yield": "0.055"},
+    "options": {"tier": "EXACT", "oracle": "ALWAYS"}
+  },
+  {
+    "termSheet": {
+      "instrumentId": "SMP-FIXED-30E360",
+      "type": "FIXED",
+      "currency": "EUR",
+      "faceValue": "1000",
+      "issueDate": "2021-06-30",
+      "maturityDate": "2028-06-30",
+      "couponFrequency": "ANNUAL",
+      "couponRates": [{"effectiveFrom": "2021-06-30", "rate": "0.04"}],
+      "dayCount": "THIRTY_E_360",
+      "businessDayConvention": "MODIFIED_FOLLOWING",
+      "calendarId": "WEEKENDS",
+      "endOfMonth": true,
+      "stubRule": "NONE",
+      "redemptionPercent": "100"
+    },
+    "settlementDate": "2025-02-14",
+    "compoundingFrequency": 1,
+    "pricing": {"mode": "YIELD", "yield": "0.035"},
+    "options": {"tier": "EXACT", "oracle": "ALWAYS"}
+  },
+  {
+    "termSheet": {
+      "instrumentId": "SMP-FIXED-ACT360",
+      "type": "FIXED",
+      "currency": "USD",
+      "faceValue": "100",
+      "issueDate": "2022-03-15",
+      "maturityDate": "2026-03-15",
+      "couponFrequency": "QUARTERLY",
+      "couponRates": [{"effectiveFrom": "2022-03-15", "rate": "0.05"}],
+      "dayCount": "ACT_360",
+      "businessDayConvention": "FOLLOWING",
+      "calendarId": "WEEKENDS",
+      "endOfMonth": false,
+      "stubRule": "NONE",
+      "redemptionPercent": "100"
+    },
+    "settlementDate": "2024-07-01",
+    "compoundingFrequency": 4,
+    "pricing": {"mode": "YIELD", "yield": "0.048"},
+    "options": {"tier": "EXACT", "oracle": "ALWAYS"}
+  },
+  {
+    "termSheet": {
+      "instrumentId": "SMP-FIXED-ACT365F-IN",
+      "type": "FIXED",
+      "currency": "INR",
+      "faceValue": "100",
+      "issueDate": "2023-05-15",
+      "maturityDate": "2033-05-15",
+      "couponFrequency": "SEMI_ANNUAL",
+      "couponRates": [{"effectiveFrom": "2023-05-15", "rate": "0.0725"}],
+      "dayCount": "ACT_365F",
+      "businessDayConvention": "MODIFIED_FOLLOWING",
+      "calendarId": "IN-SAMPLE",
+      "endOfMonth": false,
+      "stubRule": "NONE",
+      "redemptionPercent": "100"
+    },
+    "settlementDate": "2026-12-04",
+    "compoundingFrequency": 2,
+    "pricing": {"mode": "YIELD", "yield": "0.071"},
+    "options": {"tier": "EXACT", "oracle": "ALWAYS"}
+  },
+  {
+    "termSheet": {
+      "instrumentId": "SMP-FIXED-ISDA",
+      "type": "FIXED",
+      "currency": "GBP",
+      "faceValue": "100",
+      "issueDate": "2019-02-28",
+      "maturityDate": "2029-02-28",
+      "couponFrequency": "SEMI_ANNUAL",
+      "couponRates": [{"effectiveFrom": "2019-02-28", "rate": "0.045"}],
+      "dayCount": "ACT_ACT_ISDA",
+      "businessDayConvention": "PRECEDING",
+      "calendarId": "WEEKENDS",
+      "endOfMonth": true,
+      "stubRule": "NONE",
+      "redemptionPercent": "100"
+    },
+    "settlementDate": "2024-02-29",
+    "compoundingFrequency": 2,
+    "pricing": {"mode": "YIELD", "yield": "0.042"},
+    "options": {"tier": "EXACT", "oracle": "ALWAYS"}
+  },
+  {
+    "termSheet": {
+      "instrumentId": "SMP-FIXED-ICMA",
+      "type": "FIXED",
+      "currency": "USD",
+      "faceValue": "100",
+      "issueDate": "2023-01-15",
+      "maturityDate": "2028-03-15",
+      "couponFrequency": "SEMI_ANNUAL",
+      "couponRates": [{"effectiveFrom": "2023-01-15", "rate": "0.0525"}],
+      "dayCount": "ACT_ACT_ICMA",
+      "businessDayConvention": "UNADJUSTED",
+      "calendarId": "WEEKENDS",
+      "endOfMonth": false,
+      "stubRule": "SHORT_FIRST",
+      "redemptionPercent": "100"
+    },
+    "settlementDate": "2025-06-10",
+    "compoundingFrequency": 2,
+    "pricing": {"mode": "YIELD", "yield": "0.049"},
+    "options": {"tier": "EXACT", "oracle": "ALWAYS"}
+  },
+  {
+    "termSheet": {
+      "instrumentId": "SMP-ZERO-1",
+      "type": "ZERO",
+      "currency": "USD",
+      "faceValue": "100",
+      "issueDate": "2022-01-15",
+      "maturityDate": "2032-01-15",
+      "couponRates": [],
+      "dayCount": "ACT_365F",
+      "businessDayConvention": "UNADJUSTED",
+      "calendarId": "WEEKENDS",
+      "endOfMonth": false,
+      "stubRule": "NONE",
+      "redemptionPercent": "100"
+    },
+    "settlementDate": "2025-07-01",
+    "compoundingFrequency": 2,
+    "pricing": {"mode": "YIELD", "yield": "0.06"},
+    "options": {"tier": "EXACT", "oracle": "ALWAYS"}
+  },
+  {
+    "termSheet": {
+      "instrumentId": "SMP-STEPUP-LONGFIRST",
+      "type": "STEP_UP",
+      "currency": "INR",
+      "faceValue": "100",
+      "issueDate": "2022-11-01",
+      "maturityDate": "2029-01-15",
+      "couponFrequency": "ANNUAL",
+      "couponRates": [
+        {"effectiveFrom": "2022-11-01", "rate": "0.06"},
+        {"effectiveFrom": "2025-01-15", "rate": "0.075"},
+        {"effectiveFrom": "2027-01-15", "rate": "0.085"}
+      ],
+      "dayCount": "ACT_365F",
+      "businessDayConvention": "FOLLOWING",
+      "calendarId": "IN-SAMPLE",
+      "endOfMonth": false,
+      "stubRule": "LONG_FIRST",
+      "redemptionPercent": "100"
+    },
+    "settlementDate": "2025-08-18",
+    "compoundingFrequency": 1,
+    "pricing": {"mode": "YIELD", "yield": "0.078"},
+    "options": {"tier": "EXACT", "oracle": "ALWAYS"}
+  },
+  {
+    "termSheet": {
+      "instrumentId": "SMP-AMORT-SHORTLAST",
+      "type": "AMORTIZING",
+      "currency": "USD",
+      "faceValue": "100",
+      "issueDate": "2021-01-15",
+      "maturityDate": "2027-10-15",
+      "couponFrequency": "ANNUAL",
+      "couponRates": [{"effectiveFrom": "2021-01-15", "rate": "0.08"}],
+      "dayCount": "THIRTY_360_US",
+      "businessDayConvention": "UNADJUSTED",
+      "calendarId": "WEEKENDS",
+      "endOfMonth": false,
+      "stubRule": "SHORT_LAST",
+      "amortization": [
+        {"date": "2023-01-15", "principalFraction": "0.25"},
+        {"date": "2025-01-15", "principalFraction": "0.25"}
+      ],
+      "redemptionPercent": "100"
+    },
+    "settlementDate": "2024-05-01",
+    "compoundingFrequency": 1,
+    "pricing": {"mode": "YIELD", "yield": "0.075"},
+    "options": {"tier": "EXACT", "oracle": "ALWAYS"}
+  },
+  {
+    "termSheet": {
+      "instrumentId": "SMP-FIXED-LONGLAST",
+      "type": "FIXED",
+      "currency": "USD",
+      "faceValue": "100",
+      "issueDate": "2022-01-15",
+      "maturityDate": "2028-04-15",
+      "couponFrequency": "SEMI_ANNUAL",
+      "couponRates": [{"effectiveFrom": "2022-01-15", "rate": "0.055"}],
+      "dayCount": "THIRTY_E_360",
+      "businessDayConvention": "PRECEDING",
+      "calendarId": "WEEKENDS",
+      "endOfMonth": false,
+      "stubRule": "LONG_LAST",
+      "redemptionPercent": "100"
+    },
+    "settlementDate": "2024-09-10",
+    "compoundingFrequency": 2,
+    "pricing": {"mode": "YIELD", "yield": "0.051"},
+    "options": {"tier": "EXACT", "oracle": "ALWAYS"}
+  },
+  {
+    "termSheet": {
+      "instrumentId": "SMP-FIXED-MONTHLY",
+      "type": "FIXED",
+      "currency": "USD",
+      "faceValue": "100",
+      "issueDate": "2024-01-31",
+      "maturityDate": "2027-01-31",
+      "couponFrequency": "MONTHLY",
+      "couponRates": [{"effectiveFrom": "2024-01-31", "rate": "0.06"}],
+      "dayCount": "ACT_360",
+      "businessDayConvention": "MODIFIED_FOLLOWING",
+      "calendarId": "WEEKENDS",
+      "endOfMonth": true,
+      "stubRule": "NONE",
+      "redemptionPercent": "100"
+    },
+    "settlementDate": "2025-04-15",
+    "compoundingFrequency": 12,
+    "pricing": {"mode": "YIELD", "yield": "0.058"},
+    "options": {"tier": "EXACT", "oracle": "ALWAYS"}
+  },
+  {
+    "termSheet": {
+      "instrumentId": "SMP-FIXED-PREMIUM-REDEMP",
+      "type": "FIXED",
+      "currency": "INR",
+      "faceValue": "1000",
+      "issueDate": "2020-04-01",
+      "maturityDate": "2030-04-01",
+      "couponFrequency": "SEMI_ANNUAL",
+      "couponRates": [{"effectiveFrom": "2020-04-01", "rate": "0.082"}],
+      "dayCount": "ACT_ACT_ISDA",
+      "businessDayConvention": "UNADJUSTED",
+      "calendarId": "IN-SAMPLE",
+      "endOfMonth": false,
+      "stubRule": "NONE",
+      "redemptionPercent": "105"
+    },
+    "settlementDate": "2025-10-15",
+    "compoundingFrequency": 2,
+    "pricing": {"mode": "YIELD", "yield": "0.079"},
+    "options": {"tier": "EXACT", "oracle": "ALWAYS"}
+  }
+]

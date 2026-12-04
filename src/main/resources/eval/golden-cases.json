@@ -1,0 +1,243 @@
+[
+  {
+    "id": "G1",
+    "description": "Excel PRICE/YIELD/MDURATION/DURATION parity benchmark (US 30/360 semi-annual)",
+    "request": {
+      "termSheet": {
+        "instrumentId": "EXCEL-PARITY-1",
+        "type": "FIXED",
+        "currency": "USD",
+        "faceValue": "100",
+        "issueDate": "2007-11-15",
+        "maturityDate": "2017-11-15",
+        "couponFrequency": "SEMI_ANNUAL",
+        "couponRates": [{"effectiveFrom": "2007-11-15", "rate": "0.0575"}],
+        "dayCount": "THIRTY_360_US",
+        "businessDayConvention": "UNADJUSTED",
+        "calendarId": "WEEKENDS",
+        "endOfMonth": false,
+        "stubRule": "NONE",
+        "redemptionPercent": "100"
+      },
+      "settlementDate": "2008-02-15",
+      "compoundingFrequency": 2,
+      "pricing": {"mode": "YIELD", "yield": "0.065"},
+      "options": {"tier": "EXACT", "oracle": "ALWAYS"}
+    },
+    "expected": {
+      "cleanPrice": "94.6343616213",
+      "dirtyPrice": "96.0718616213",
+      "accruedInterest": "1.4375",
+      "modifiedDuration": "7.1830360255",
+      "macaulayDuration": "7.4164846964",
+      "convexity": "64.8977445731",
+      "dv01": "0.0690087643"
+    }
+  },
+  {
+    "id": "G2",
+    "description": "Fixed 5Y 10% bond priced at 8% yield on issue date",
+    "request": {
+      "termSheet": {
+        "instrumentId": "G2",
+        "type": "FIXED",
+        "currency": "USD",
+        "faceValue": "100",
+        "issueDate": "2020-01-15",
+        "maturityDate": "2025-01-15",
+        "couponFrequency": "SEMI_ANNUAL",
+        "couponRates": [{"effectiveFrom": "2020-01-15", "rate": "0.10"}],
+        "dayCount": "THIRTY_360_US",
+        "businessDayConvention": "UNADJUSTED",
+        "calendarId": "WEEKENDS",
+        "endOfMonth": false,
+        "stubRule": "NONE",
+        "redemptionPercent": "100"
+      },
+      "settlementDate": "2020-01-15",
+      "compoundingFrequency": 2,
+      "pricing": {"mode": "YIELD", "yield": "0.08"},
+      "options": {"tier": "EXACT", "oracle": "ALWAYS"}
+    },
+    "expected": {
+      "cleanPrice": "108.1108957794",
+      "dirtyPrice": "108.1108957794",
+      "accruedInterest": "0"
+    }
+  },
+  {
+    "id": "G3",
+    "description": "Par-bond identity on coupon date (coupon == yield)",
+    "request": {
+      "termSheet": {
+        "instrumentId": "G3",
+        "type": "FIXED",
+        "currency": "USD",
+        "faceValue": "100",
+        "issueDate": "2020-01-15",
+        "maturityDate": "2025-01-15",
+        "couponFrequency": "SEMI_ANNUAL",
+        "couponRates": [{"effectiveFrom": "2020-01-15", "rate": "0.08"}],
+        "dayCount": "THIRTY_360_US",
+        "businessDayConvention": "UNADJUSTED",
+        "calendarId": "WEEKENDS",
+        "endOfMonth": false,
+        "stubRule": "NONE",
+        "redemptionPercent": "100"
+      },
+      "settlementDate": "2020-01-15",
+      "compoundingFrequency": 2,
+      "pricing": {"mode": "YIELD", "yield": "0.08"},
+      "options": {"tier": "EXACT", "oracle": "ALWAYS"}
+    },
+    "expected": {
+      "cleanPrice": "100",
+      "dirtyPrice": "100",
+      "accruedInterest": "0"
+    }
+  },
+  {
+    "id": "G4",
+    "description": "Zero-coupon 4Y bond priced at 7% semi-annual yield",
+    "request": {
+      "termSheet": {
+        "instrumentId": "G4",
+        "type": "ZERO",
+        "currency": "USD",
+        "faceValue": "100",
+        "issueDate": "2026-06-30",
+        "maturityDate": "2030-06-30",
+        "couponRates": [],
+        "dayCount": "THIRTY_360_US",
+        "businessDayConvention": "UNADJUSTED",
+        "calendarId": "WEEKENDS",
+        "endOfMonth": false,
+        "stubRule": "NONE",
+        "redemptionPercent": "100"
+      },
+      "settlementDate": "2026-06-30",
+      "compoundingFrequency": 2,
+      "pricing": {"mode": "YIELD", "yield": "0.07"},
+      "options": {"tier": "EXACT", "oracle": "ALWAYS"}
+    },
+    "expected": {
+      "cleanPrice": "75.9411556216",
+      "dirtyPrice": "75.9411556216",
+      "accruedInterest": "0"
+    }
+  },
+  {
+    "id": "G5",
+    "description": "Amortizing 3Y annual bond (0.4 / 0.3 / 0.3) at 10% yield",
+    "request": {
+      "termSheet": {
+        "instrumentId": "G5",
+        "type": "AMORTIZING",
+        "currency": "USD",
+        "faceValue": "100",
+        "issueDate": "2020-01-15",
+        "maturityDate": "2023-01-15",
+        "couponFrequency": "ANNUAL",
+        "couponRates": [{"effectiveFrom": "2020-01-15", "rate": "0.09"}],
+        "dayCount": "THIRTY_360_US",
+        "businessDayConvention": "UNADJUSTED",
+        "calendarId": "WEEKENDS",
+        "endOfMonth": false,
+        "stubRule": "NONE",
+        "amortization": [
+          {"date": "2021-01-15", "principalFraction": "0.4"},
+          {"date": "2022-01-15", "principalFraction": "0.3"}
+        ],
+        "redemptionPercent": "100"
+      },
+      "settlementDate": "2020-01-15",
+      "compoundingFrequency": 1,
+      "pricing": {"mode": "YIELD", "yield": "0.10"},
+      "options": {"tier": "EXACT", "oracle": "ALWAYS"}
+    },
+    "expected": {
+      "cleanPrice": "98.3696468820",
+      "dirtyPrice": "98.3696468820",
+      "accruedInterest": "0"
+    }
+  },
+  {
+    "id": "G6",
+    "description": "Step-up 3Y annual bond (6% / 7% / 8%) at 7% yield",
+    "request": {
+      "termSheet": {
+        "instrumentId": "G6",
+        "type": "STEP_UP",
+        "currency": "USD",
+        "faceValue": "100",
+        "issueDate": "2020-01-15",
+        "maturityDate": "2023-01-15",
+        "couponFrequency": "ANNUAL",
+        "couponRates": [
+          {"effectiveFrom": "2020-01-15", "rate": "0.06"},
+          {"effectiveFrom": "2021-01-15", "rate": "0.07"},
+          {"effectiveFrom": "2022-01-15", "rate": "0.08"}
+        ],
+        "dayCount": "THIRTY_360_US",
+        "businessDayConvention": "UNADJUSTED",
+        "calendarId": "WEEKENDS",
+        "endOfMonth": false,
+        "stubRule": "NONE",
+        "redemptionPercent": "100"
+      },
+      "settlementDate": "2020-01-15",
+      "compoundingFrequency": 1,
+      "pricing": {"mode": "YIELD", "yield": "0.07"},
+      "options": {"tier": "EXACT", "oracle": "ALWAYS"}
+    },
+    "expected": {
+      "cleanPrice": "99.8817184376",
+      "dirtyPrice": "99.8817184376",
+      "accruedInterest": "0"
+    }
+  },
+  {
+    "id": "G7",
+    "description": "Curve mode continuous zero-curve pricing (flat 5%, 0 bps and +100 bps spread)",
+    "curve": {
+      "curveId": "USD-ZERO",
+      "currency": "USD",
+      "points": [
+        {"tenorYears": "1", "zeroRate": "0.05"},
+        {"tenorYears": "10", "zeroRate": "0.05"}
+      ]
+    },
+    "spread0BpsExpectedDirtyPrice": "121.5453736106",
+    "spread100BpsExpectedDirtyPrice": "116.6068130423"
+  },
+  {
+    "id": "G8",
+    "description": "One-day maturity ill-conditioned solver disagreement mitigated via residual agreement",
+    "request": {
+      "termSheet": {
+        "instrumentId": "ONE-DAY",
+        "type": "FIXED",
+        "currency": "USD",
+        "faceValue": "100",
+        "issueDate": "2025-01-15",
+        "maturityDate": "2025-07-15",
+        "couponFrequency": "SEMI_ANNUAL",
+        "couponRates": [{"effectiveFrom": "2025-01-15", "rate": "0.05"}],
+        "dayCount": "ACT_365F",
+        "businessDayConvention": "UNADJUSTED",
+        "calendarId": "WEEKENDS",
+        "endOfMonth": false,
+        "stubRule": "NONE",
+        "redemptionPercent": "100"
+      },
+      "settlementDate": "2025-07-14",
+      "compoundingFrequency": 2,
+      "pricing": {"mode": "YIELD", "yield": "0.05"},
+      "options": {"tier": "EXACT", "oracle": "ALWAYS"}
+    },
+    "expected": {
+      "illConditioned": "true",
+      "verdict": "AGREE"
+    }
+  }
+]

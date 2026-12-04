@@ -2,7 +2,7 @@
 FROM maven:3.9.9-eclipse-temurin-21@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e AS build
 WORKDIR /w
 COPY pom.xml ./
-RUN mvn -B -ntp -q dependency:resolve -DincludeScope=runtime dependency:resolve-plugins
+RUN mvn -B -ntp -q -Dmaven.artifact.threads=16 -DincludeScope=runtime dependency:resolve
 COPY src ./src
 RUN mvn -B -ntp -q -Dmaven.test.skip=true package
 

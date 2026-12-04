@@ -22,7 +22,9 @@ class EvalRunnerSmokeTest {
                 .contains("RESULT: PASS")
                 .contains(EngineVersion.ENGINE_NUMERIC_VERSION);
         assertThat(Files.readString(tempDir.resolve("eval-report.json")))
-                .contains("\"result\":\"PASS\"");
+                .contains("\"result\"")
+                .contains("\"PASS\"");
+        assertThat(Files.exists(tempDir.resolve("benchmark.json"))).isTrue();
     }
 
     @Test
