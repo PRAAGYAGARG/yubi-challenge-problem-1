@@ -78,6 +78,12 @@ class PricingApiTest {
                 .andExpect(jsonPath("$.result.cleanPrice", is("94.6343616213")))
                 .andExpect(jsonPath("$.result.dirtyPrice", is("96.0718616213")))
                 .andExpect(jsonPath("$.result.accruedInterest", is("1.4375")))
+                .andExpect(jsonPath("$.result.solver").doesNotExist())
+                .andExpect(jsonPath("$.result.cashflows[0].remaining").doesNotExist())
+                .andExpect(jsonPath("$.diagnostics.computeMicros").isNumber())
+                .andExpect(jsonPath("$.diagnostics.persistMicros").isNumber())
+                .andExpect(jsonPath("$.diagnostics.totalMicros").isNumber())
+                .andExpect(jsonPath("$.diagnostics.illConditioned").doesNotExist())
                 .andExpect(jsonPath("$.trace", notNullValue()))
                 .andReturn();
 
@@ -132,7 +138,8 @@ class PricingApiTest {
                         .content(cleanReq))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.result.yield", is("0.065")))
-                .andExpect(jsonPath("$.result.solver.verdict", is("AGREE")));
+                .andExpect(jsonPath("$.result.solver.verdict", is("AGREE")))
+                .andExpect(jsonPath("$.diagnostics.illConditioned", is(false)));
 
         mockMvc.perform(post("/v1/schedule")
                         .contentType(MediaType.APPLICATION_JSON)

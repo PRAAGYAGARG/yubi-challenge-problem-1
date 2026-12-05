@@ -99,6 +99,19 @@ public final class PricingDtos {
             @Schema(example = "true") Boolean remaining) {
     }
 
+    public record PriceCashflowDto(
+            @Schema(example = "1") int index,
+            @Schema(example = "2007-11-15") LocalDate accrualStart,
+            @Schema(example = "2008-05-15") LocalDate accrualEnd,
+            @Schema(example = "2008-05-15") LocalDate paymentDate,
+            @Schema(type = "string", example = "0.5") BigDecimal dcf,
+            @Schema(type = "string", example = "0.0575") BigDecimal rate,
+            @Schema(type = "string", example = "100") BigDecimal outstandingStart,
+            @Schema(type = "string", example = "2.875") BigDecimal couponAmount,
+            @Schema(type = "string", example = "0") BigDecimal principalAmount,
+            @Schema(type = "string", example = "2.875") BigDecimal totalCashflow) {
+    }
+
     public record ScheduleResponseDto(
             @Schema(example = "8f4b2c1a9e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4e3d2c1b")
             String termSheetHash,
@@ -130,15 +143,18 @@ public final class PricingDtos {
             @Schema(type = "string", example = "96.0718616213") BigDecimal dirtyPrice,
             @Schema(type = "string", example = "1.4375") BigDecimal accruedInterest,
             RiskDto risk,
-            SolverDto solver,
-            List<CashflowDto> cashflows) {
+            @Schema(nullable = true) SolverDto solver,
+            @Schema(nullable = true) List<PriceCashflowDto> cashflows) {
     }
 
     public record DiagnosticsDto(
-            @Schema(example = "350") long latencyMicros,
+            @Schema(example = "180") long computeMicros,
+            @Schema(example = "420") long persistMicros,
+            @Schema(example = "600") long totalMicros,
             @Schema(example = "true") boolean tracePersisted,
             @Schema(example = "false") boolean cacheHit,
-            @Schema(example = "false") boolean illConditioned) {
+            @Schema(nullable = true, description = "Present when yield solver ran; omitted in YIELD/CURVE modes")
+            Boolean illConditioned) {
     }
 
     public record PriceResponseDto(

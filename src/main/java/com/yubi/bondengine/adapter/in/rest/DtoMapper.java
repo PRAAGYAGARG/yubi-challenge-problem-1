@@ -118,8 +118,8 @@ public final class DtoMapper {
                 r.solver().yield(),
                 r.solver().residual(),
                 r.solver().tier());
-        List<PricingDtos.CashflowDto> cashflows = r.cashflows() == null ? null
-                : r.cashflows().stream().map(cp -> toCashflowDto(cp, null)).toList();
+        List<PricingDtos.PriceCashflowDto> cashflows = r.cashflows() == null ? null
+                : r.cashflows().stream().map(DtoMapper::toPriceCashflowDto).toList();
 
         PricingDtos.ResultDto resultDto = new PricingDtos.ResultDto(
                 r.settlementDate(),
@@ -139,7 +139,9 @@ public final class DtoMapper {
                 : null;
 
         PricingDtos.DiagnosticsDto diag = new PricingDtos.DiagnosticsDto(
-                priced.latencyMicros(),
+                priced.computeMicros(),
+                priced.persistMicros(),
+                priced.totalMicros(),
                 priced.tracePersisted(),
                 priced.cacheHit(),
                 priced.illConditioned());
@@ -263,6 +265,20 @@ public final class DtoMapper {
                 cp.principalAmount(),
                 cp.totalCashflow(),
                 remaining);
+    }
+
+    private static PricingDtos.PriceCashflowDto toPriceCashflowDto(CouponPeriod cp) {
+        return new PricingDtos.PriceCashflowDto(
+                cp.index(),
+                cp.accrualStart(),
+                cp.accrualEnd(),
+                cp.paymentDate(),
+                cp.dcf(),
+                cp.rate(),
+                cp.outstandingStart(),
+                cp.couponAmount(),
+                cp.principalAmount(),
+                cp.totalCashflow());
     }
 
     public static Map<String, Object> toJavaMap(JsonValue.JsonObject obj) {

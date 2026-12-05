@@ -84,19 +84,26 @@ public class PricingService {
                 request, lookup.schedule(), oracle, inputHash);
         long engineNanos = Math.max(0L, System.nanoTime() - tEngineStart);
         PricingTrace trace = TraceBuilder.build(request, outcome);
-        long latencyMicros = Math.max(0L, (System.nanoTime() - startNanos) / 1_000L);
+        long tComputeEnd = System.nanoTime();
+        long computeMicros = Math.max(0L, (tComputeEnd - startNanos) / 1_000L);
 
         recordOracleMetrics(outcome.oracleResult(), engineNanos);
         logOracleAlert(trace.inputHash(), request.termSheet().instrumentId(), outcome.oracleResult());
+        long tPersistStart = System.nanoTime();
         boolean tracePersisted = persistTraceAndOracleEvent(trace, outcome.oracleResult());
         publishBestEffort(request, trace, outcome);
+        long tEnd = System.nanoTime();
+        long persistMicros = Math.max(0L, (tEnd - tPersistStart) / 1_000L);
+        long totalMicros = Math.max(0L, (tEnd - startNanos) / 1_000L);
 
-        boolean illConditioned = outcome.oracleResult() != null && outcome.oracleResult().illConditioned();
+        Boolean illConditioned = outcome.oracleResult() == null ? null : outcome.oracleResult().illConditioned();
         return new PricedResult(
                 request,
                 outcome,
                 trace,
-                latencyMicros,
+                computeMicros,
+                persistMicros,
+                totalMicros,
                 tracePersisted,
                 lookup.cacheHit(),
                 illConditioned);
@@ -208,9 +215,11 @@ public class PricingService {
             PricingRequest request,
             PricingEngine.PricingOutcome outcome,
             PricingTrace trace,
-            long latencyMicros,
+            long computeMicros,
+            long persistMicros,
+            long totalMicros,
             boolean tracePersisted,
             boolean cacheHit,
-            boolean illConditioned) {
+            Boolean illConditioned) {
     }
 }
