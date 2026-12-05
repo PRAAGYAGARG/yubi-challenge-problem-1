@@ -15,7 +15,8 @@ public record OracleResult(
         SolveResult newton,
         SolveResult brent,
         BigDecimal yieldGap,
-        boolean illConditioned) {
+        boolean illConditioned,
+        BigDecimal residualRaw) {
 
     public OracleResult {
         Objects.requireNonNull(verdict, "verdict");
@@ -23,5 +24,17 @@ public record OracleResult(
         Objects.requireNonNull(residual, "residual");
         Objects.requireNonNull(tier, "tier");
         Objects.requireNonNull(newton, "newton");
+    }
+
+    public OracleResult(
+            OracleVerdict verdict,
+            BigDecimal yield,
+            BigDecimal residual,
+            Tier tier,
+            SolveResult newton,
+            SolveResult brent,
+            BigDecimal yieldGap,
+            boolean illConditioned) {
+        this(verdict, yield, residual, tier, newton, brent, yieldGap, illConditioned, residual);
     }
 }

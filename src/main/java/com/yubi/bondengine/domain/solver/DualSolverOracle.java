@@ -64,7 +64,8 @@ public final class DualSolverOracle {
                         newton,
                         null,
                         null,
-                        false);
+                        false,
+                        polished.residualRaw());
                 return new OracleOutcome(res, polished.finalEvaluation());
             }
             SolveResult brentFallback = verifier.solve(ctx);
@@ -84,7 +85,8 @@ public final class DualSolverOracle {
                     newton,
                     brentFallback,
                     null,
-                    false);
+                    false,
+                    polished.residualRaw());
             return new OracleOutcome(res, polished.finalEvaluation());
         }
 
@@ -106,7 +108,8 @@ public final class DualSolverOracle {
                     newton,
                     brent,
                     null,
-                    false);
+                    false,
+                    polished.residualRaw());
             return new OracleOutcome(res, polished.finalEvaluation());
         }
         if (!brent.converged()) {
@@ -149,7 +152,8 @@ public final class DualSolverOracle {
                 newton,
                 brent,
                 yieldGap,
-                illConditioned);
+                illConditioned,
+                polished.residualRaw());
         return new OracleOutcome(res, polished.finalEvaluation());
     }
 

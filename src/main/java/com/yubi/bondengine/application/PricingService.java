@@ -97,6 +97,18 @@ public class PricingService {
         long totalMicros = Math.max(0L, (tEnd - startNanos) / 1_000L);
 
         Boolean illConditioned = outcome.oracleResult() == null ? null : outcome.oracleResult().illConditioned();
+        java.math.BigDecimal residualRaw = outcome.oracleResult() == null
+                ? null
+                : outcome.oracleResult().residualRaw();
+        java.math.BigDecimal yieldGapRaw = outcome.oracleResult() == null
+                || outcome.oracleResult().brent() == null
+                || !outcome.oracleResult().newton().converged()
+                || !outcome.oracleResult().brent().converged()
+                ? null
+                : outcome.oracleResult().newton().root()
+                        .subtract(outcome.oracleResult().brent().root(), request.numericPolicy().mathContext())
+                        .abs()
+                        .setScale(20, request.numericPolicy().rounding());
         return new PricedResult(
                 request,
                 outcome,
@@ -106,7 +118,9 @@ public class PricingService {
                 totalMicros,
                 tracePersisted,
                 lookup.cacheHit(),
-                illConditioned);
+                illConditioned,
+                residualRaw,
+                yieldGapRaw);
     }
 
     public ScheduleLookup getOrBuildSchedule(TermSheet ts) {
@@ -220,6 +234,8 @@ public class PricingService {
             long totalMicros,
             boolean tracePersisted,
             boolean cacheHit,
-            Boolean illConditioned) {
+            Boolean illConditioned,
+            java.math.BigDecimal residualRaw,
+            java.math.BigDecimal yieldGapRaw) {
     }
 }

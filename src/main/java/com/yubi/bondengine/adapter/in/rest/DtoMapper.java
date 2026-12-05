@@ -144,7 +144,9 @@ public final class DtoMapper {
                 priced.totalMicros(),
                 priced.tracePersisted(),
                 priced.cacheHit(),
-                priced.illConditioned());
+                priced.illConditioned(),
+                priced.residualRaw(),
+                priced.yieldGapRaw());
 
         return new PricingDtos.PriceResponseDto(
                 EngineVersion.ENGINE_NUMERIC_VERSION,

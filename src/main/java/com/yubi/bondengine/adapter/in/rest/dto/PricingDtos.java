@@ -154,7 +154,11 @@ public final class PricingDtos {
             @Schema(example = "true") boolean tracePersisted,
             @Schema(example = "false") boolean cacheHit,
             @Schema(nullable = true, description = "Present when yield solver ran; omitted in YIELD/CURVE modes")
-            Boolean illConditioned) {
+            Boolean illConditioned,
+            @Schema(type = "string", nullable = true, description = "Unrounded 16-decimal solver price residual (not hashed)")
+            BigDecimal residualRaw,
+            @Schema(type = "string", nullable = true, description = "Raw unrounded |y_newton - y_brent| gap (not hashed)")
+            BigDecimal yieldGapRaw) {
     }
 
     public record PriceResponseDto(

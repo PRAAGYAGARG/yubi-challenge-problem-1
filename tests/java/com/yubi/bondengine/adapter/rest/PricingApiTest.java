@@ -84,6 +84,8 @@ class PricingApiTest {
                 .andExpect(jsonPath("$.diagnostics.persistMicros").isNumber())
                 .andExpect(jsonPath("$.diagnostics.totalMicros").isNumber())
                 .andExpect(jsonPath("$.diagnostics.illConditioned").doesNotExist())
+                .andExpect(jsonPath("$.diagnostics.residualRaw").doesNotExist())
+                .andExpect(jsonPath("$.diagnostics.yieldGapRaw").doesNotExist())
                 .andExpect(jsonPath("$.trace", notNullValue()))
                 .andReturn();
 
@@ -139,7 +141,9 @@ class PricingApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.result.yield", is("0.065")))
                 .andExpect(jsonPath("$.result.solver.verdict", is("AGREE")))
-                .andExpect(jsonPath("$.diagnostics.illConditioned", is(false)));
+                .andExpect(jsonPath("$.diagnostics.illConditioned", is(false)))
+                .andExpect(jsonPath("$.diagnostics.residualRaw").isString())
+                .andExpect(jsonPath("$.diagnostics.yieldGapRaw").isString());
 
         mockMvc.perform(post("/v1/schedule")
                         .contentType(MediaType.APPLICATION_JSON)

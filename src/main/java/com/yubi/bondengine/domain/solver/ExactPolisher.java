@@ -33,10 +33,11 @@ public final class ExactPolisher {
             FastKernel.Prepared prepared = FastKernel.prepare(remaining, outstanding);
             FastKernel.FastResult fastRes = prepared.evaluateDirtyPrice(roundedYield.doubleValue());
             BigDecimal dirtyPrice = new BigDecimal(Double.toString(fastRes.dirtyPrice()));
-            BigDecimal residual = dirtyPrice.subtract(targetDirtyPrice, mc)
-                    .setScale(policy.priceScale(), policy.rounding());
+            BigDecimal residualUnscaled = dirtyPrice.subtract(targetDirtyPrice, mc);
+            BigDecimal residual = residualUnscaled.setScale(policy.priceScale(), policy.rounding());
+            BigDecimal residualRaw = residualUnscaled.setScale(16, policy.rounding());
             Kernel.Evaluation eval = FastKernel.INSTANCE.evaluate(remaining, roundedYield, mc);
-            return new PolishOutcome(roundedYield, residual, eval);
+            return new PolishOutcome(roundedYield, residual, residualRaw, eval);
         }
 
         BigDecimal y = candidateYield;
@@ -63,14 +64,16 @@ public final class ExactPolisher {
         BigDecimal reportedYield = y.setScale(policy.yieldScale(), policy.rounding());
         Kernel.Evaluation finalEval = ExactKernel.INSTANCE.evaluate(remaining, reportedYield, mc);
         BigDecimal reportedDirty = finalEval.dirtyValue().multiply(scale, mc);
-        BigDecimal residual = reportedDirty.subtract(targetDirtyPrice, mc)
-                .setScale(policy.priceScale(), policy.rounding());
-        return new PolishOutcome(reportedYield, residual, finalEval);
+        BigDecimal residualUnscaled = reportedDirty.subtract(targetDirtyPrice, mc);
+        BigDecimal residual = residualUnscaled.setScale(policy.priceScale(), policy.rounding());
+        BigDecimal residualRaw = residualUnscaled.setScale(16, policy.rounding());
+        return new PolishOutcome(reportedYield, residual, residualRaw, finalEval);
     }
 
     public record PolishOutcome(
             BigDecimal reportedYield,
             BigDecimal residual,
+            BigDecimal residualRaw,
             Kernel.Evaluation finalEvaluation) {
     }
 }
