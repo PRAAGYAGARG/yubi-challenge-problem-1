@@ -110,6 +110,7 @@ curl -s -X POST http://localhost:8080/v1/price/batch \
 ```
 
 **Deterministic Trace Replay (`POST /v1/replay` & `GET /v1/traces/{inputHash}`):**
+`GET /v1/traces/{inputHash}` validates `inputHash` against `^[0-9a-f]{64}$` and serves immutable canonical trace bytes with `Cache-Control: public, max-age=31536000, immutable` and `ETag: "<traceHash>"` (supporting `If-None-Match` -> `304`), where `traceHash` is the SHA-256 hex digest of the exact UTF-8 response body bytes returned.
 
 ```bash
 curl -s -X POST http://localhost:8080/v1/replay \
@@ -163,7 +164,7 @@ make mutation          # PIT mutation testing over domain.. packages
 ```
 
 Measured verification results:
-- **Unit, Property & ArchUnit Suite (`mvn -B clean verify`):** `89` tests run across JUnit 5, jqwik, and ArchUnit (`0` failures, `0` skipped, separate from the `3` Testcontainers integration suites under `-Pintegration`); **JaCoCo** overall instruction coverage `93.21%` (branch `78.22%`), `domain` instruction coverage `97.22%` (branch `88.25%`).
+- **Unit, Property & ArchUnit Suite (`mvn -B clean verify`):** `90` tests run across JUnit 5, jqwik, and ArchUnit (`0` failures, `0` skipped, separate from the `3` Testcontainers integration suites under `-Pintegration`); **JaCoCo** overall instruction coverage `93.21%` (branch `78.22%`), `domain` instruction coverage `97.22%` (branch `88.25%`).
 - **PIT Mutation Testing:** `794 / 1,046` (`76%`) domain mutations killed (`96%` mutated line coverage); `DualSolverOracle` achieves `23 / 23` (`100%`) killed with zero surviving comparison mutants.
 
 | Invariant | Description | Verified By |

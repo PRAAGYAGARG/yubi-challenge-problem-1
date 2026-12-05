@@ -28,13 +28,32 @@ class ErrorModelTest {
 
     @Test
     void returnsRfc9457ProblemDetailsForDomainAndHttpErrors() throws Exception {
-        // 404 TRACE_NOT_FOUND
+        // 404 TRACE_NOT_FOUND (only well-formed 64-hex hashes, no errors[] array, no raw echo)
         mockMvc.perform(get("/v1/traces/0000000000000000000000000000000000000000000000000000000000000000"))
                 .andExpect(status().isNotFound())
                 .andExpect(header().string("X-Engine-Version", EngineVersion.ENGINE_NUMERIC_VERSION))
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.code", is("TRACE_NOT_FOUND")))
-                .andExpect(jsonPath("$.status", is(404)));
+                .andExpect(jsonPath("$.detail", is("Trace not found")))
+                .andExpect(jsonPath("$.status", is(404)))
+                .andExpect(jsonPath("$.errors").doesNotExist());
+
+        // 400 VALIDATION_ERROR for invalid GET /v1/traces/{inputHash} formats
+        String[] invalidHashes = {
+                "abc",
+                "a".repeat(63),
+                "a".repeat(65),
+                "A".repeat(64),
+                "g" + "0".repeat(63)
+        };
+        for (String bad : invalidHashes) {
+            mockMvc.perform(get("/v1/traces/" + bad))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                    .andExpect(jsonPath("$.code", is("VALIDATION_ERROR")))
+                    .andExpect(jsonPath("$.errors[0].field", is("inputHash")))
+                    .andExpect(jsonPath("$.errors[0].message", is("must be 64 lowercase hex characters")));
+        }
 
         // 404 SNAPSHOT_NOT_FOUND
         mockMvc.perform(get("/v1/market-data/snapshots/999999"))

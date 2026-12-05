@@ -4,6 +4,13 @@ spring:
   jackson:
     default-property-inclusion: non_null
 
+server:
+  error:
+    whitelabel:
+      enabled: false
+    include-stacktrace: never
+    include-message: never
+
 management:
   endpoints:
     web:

@@ -12,11 +12,14 @@ import com.yubi.bondengine.domain.trace.ReplayVerifier;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 /**
  * Executes deterministic trace replay by stored {@code inputHash} or supplied trace JSON.
  */
 public class ReplayService {
+
+    private static final Pattern HEX_64 = Pattern.compile("^[0-9a-f]{64}$");
 
     private final TraceRepository traceRepository;
     private final ReplayAuditRepository replayAuditRepository;
@@ -35,9 +38,7 @@ public class ReplayService {
     }
 
     public ReplayVerifier.ReplayResult replayByHash(String inputHash) {
-        if (inputHash == null || inputHash.isBlank()) {
-            throw new DomainException(ErrorCode.VALIDATION_ERROR, "inputHash is required", "inputHash");
-        }
+        validateInputHash(inputHash);
         if (traceRepository == null) {
             throw new DomainException(ErrorCode.DEPENDENCY_UNAVAILABLE, "Trace repository is unavailable");
         }
@@ -46,8 +47,7 @@ public class ReplayService {
             stored = traceRepository.findByInputHash(inputHash)
                     .orElseThrow(() -> new DomainException(
                             ErrorCode.TRACE_NOT_FOUND,
-                            "Trace not found for inputHash: " + inputHash,
-                            "inputHash"));
+                            "Trace not found"));
         } catch (DomainException ex) {
             throw ex;
         } catch (RuntimeException ex) {
@@ -87,6 +87,7 @@ public class ReplayService {
     }
 
     public TraceRepository.StoredTrace fetchTrace(String inputHash) {
+        validateInputHash(inputHash);
         if (traceRepository == null) {
             throw new DomainException(ErrorCode.DEPENDENCY_UNAVAILABLE, "Trace repository is unavailable");
         }
@@ -94,14 +95,22 @@ public class ReplayService {
             return traceRepository.findByInputHash(inputHash)
                     .orElseThrow(() -> new DomainException(
                             ErrorCode.TRACE_NOT_FOUND,
-                            "Trace not found for inputHash: " + inputHash,
-                            "inputHash"));
+                            "Trace not found"));
         } catch (DomainException ex) {
             throw ex;
         } catch (RuntimeException ex) {
             throw new DomainException(
                     ErrorCode.DEPENDENCY_UNAVAILABLE,
                     "Trace repository unavailable: " + ex.getMessage());
+        }
+    }
+
+    public static void validateInputHash(String inputHash) {
+        if (inputHash == null || !HEX_64.matcher(inputHash).matches()) {
+            throw new DomainException(
+                    ErrorCode.VALIDATION_ERROR,
+                    "must be 64 lowercase hex characters",
+                    "inputHash");
         }
     }
 

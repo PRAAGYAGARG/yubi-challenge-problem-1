@@ -13,6 +13,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 /**
@@ -91,6 +92,22 @@ class MalformedInputFuzzTest {
                             .content(mutated))
                     .andReturn();
             assertThat(res.getResponse().getStatus()).isLessThan(500);
+        }
+    }
+
+    @Test
+    void malformedTracePathInputsReturnProblemJsonNeverHtmlOr500() throws Exception {
+        java.util.List<String> paths = java.util.List.of(
+                "/v1/traces/a/b",
+                "/v1/traces/a%2Fb",
+                "/v1/traces/abc%20def",
+                "/v1/traces/" + "0".repeat(1200)
+        );
+        for (String path : paths) {
+            MvcResult res = mockMvc.perform(get(java.net.URI.create(path))).andReturn();
+            int status = res.getResponse().getStatus();
+            assertThat(status).as("Path %s returned %d", path, status).isBetween(400, 422);
+            assertThat(res.getResponse().getContentType()).contains("application/problem+json");
         }
     }
 }

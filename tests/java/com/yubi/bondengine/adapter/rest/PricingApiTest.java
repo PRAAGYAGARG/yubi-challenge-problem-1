@@ -105,11 +105,24 @@ class PricingApiTest {
         org.assertj.core.api.Assertions.assertThat(root.get("outputHash")).isEqualTo(root2.get("outputHash"));
         String inputHash = root.get("inputHash").asText();
 
-        // 3. Fetch trace + Replay by inputHash + Replay by trace body + omit null firstDiffPath
+        // 3. Fetch trace (ETag, Cache-Control, raw body SHA-256 == traceHash, 304) + Replay
+        String expectedTraceHash = root.get("traceHash").asText();
         MvcResult traceGet = mockMvc.perform(get("/v1/traces/" + inputHash))
                 .andExpect(status().isOk())
+                .andExpect(header().string("X-Engine-Version", EngineVersion.ENGINE_NUMERIC_VERSION))
+                .andExpect(header().string("Cache-Control", "public, max-age=31536000, immutable"))
+                .andExpect(header().string("ETag", "\"" + expectedTraceHash + "\""))
                 .andExpect(jsonPath("$.inputHash", is(inputHash)))
                 .andReturn();
+        String rawTraceBody = traceGet.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        String recomputedBodyHash = com.yubi.bondengine.domain.trace.Sha256.hex(rawTraceBody);
+        org.assertj.core.api.Assertions.assertThat(recomputedBodyHash).isEqualTo(expectedTraceHash);
+
+        mockMvc.perform(get("/v1/traces/" + inputHash)
+                        .header("If-None-Match", "\"" + expectedTraceHash + "\""))
+                .andExpect(status().isNotModified())
+                .andExpect(header().string("ETag", "\"" + expectedTraceHash + "\""))
+                .andExpect(header().string("Cache-Control", "public, max-age=31536000, immutable"));
 
         MvcResult replayHashRes = mockMvc.perform(post("/v1/replay")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -242,6 +255,11 @@ class PricingApiTest {
                 .andExpect(jsonPath("$.components.schemas.ResultDto.properties.compoundingFrequency.example", is(2)))
                 .andExpect(jsonPath("$.components.schemas.ProblemDetail").exists())
                 .andExpect(jsonPath("$.paths['/v1/price'].post.responses['422']").exists())
+                .andExpect(jsonPath("$.paths['/v1/traces/{inputHash}'].get.parameters[0].schema.pattern",
+                        is("^[0-9a-f]{64}$")))
+                .andExpect(jsonPath("$.paths['/v1/traces/{inputHash}'].get.responses['400']").exists())
+                .andExpect(jsonPath("$.paths['/v1/traces/{inputHash}'].get.responses['404']").exists())
+                .andExpect(jsonPath("$.paths['/v1/traces/{inputHash}'].get.responses['503']").exists())
                 .andExpect(jsonPath("$.paths['/v1/price/batch'].post.requestBody.content['application/json'].examples").exists());
         mockMvc.perform(get("/actuator/health"))
                 .andExpect(status().isOk())

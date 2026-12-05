@@ -28,7 +28,7 @@ jobs:
           java-version: "21"
           cache: maven
       - name: Verify build, Enforcer, ArchUnit, Property Tests & JaCoCo
-        run: mvn -B -ntp -Dmaven.artifact.threads=5 -Dmaven.resolver.transport=wagon -Dmaven.wagon.http.retryHandler.count=5 verify
+        run: mvn -B -ntp -Dmaven.artifact.threads=5 -Dmaven.resolver.transport=wagon -Dmaven.wagon.http.pool=false -Dmaven.wagon.rto=15000 -Dmaven.wagon.http.retryHandler.count=5 verify
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -47,7 +47,7 @@ jobs:
           java-version: "21"
           cache: maven
       - name: Run Integration Suite (-Pintegration)
-        run: mvn -B -ntp -Dmaven.artifact.threads=5 -Dmaven.resolver.transport=wagon -Dmaven.wagon.http.retryHandler.count=5 -Pintegration failsafe:integration-test failsafe:verify
+        run: mvn -B -ntp -Dmaven.artifact.threads=5 -Dmaven.resolver.transport=wagon -Dmaven.wagon.http.pool=false -Dmaven.wagon.rto=15000 -Dmaven.wagon.http.retryHandler.count=5 -Pintegration failsafe:integration-test failsafe:verify
 
   docker-eval:
     name: Docker Cold-Cache Make Run (< 180s)
@@ -98,7 +98,7 @@ jobs:
           java-version: "21"
           cache: maven
       - name: Run PIT Mutation Coverage
-        run: mvn -B -ntp -Dmaven.artifact.threads=5 -Dmaven.resolver.transport=wagon -Dmaven.wagon.http.retryHandler.count=5 test-compile org.pitest:pitest-maven:mutationCoverage
+        run: mvn -B -ntp -Dmaven.artifact.threads=5 -Dmaven.resolver.transport=wagon -Dmaven.wagon.http.pool=false -Dmaven.wagon.rto=15000 -Dmaven.wagon.http.retryHandler.count=5 test-compile org.pitest:pitest-maven:mutationCoverage
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
