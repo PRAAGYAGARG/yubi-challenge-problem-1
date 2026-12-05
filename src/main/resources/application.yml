@@ -1,6 +1,8 @@
 spring:
   application:
     name: bond-engine
+  jackson:
+    default-property-inclusion: non_null
 
 management:
   endpoints:

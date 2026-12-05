@@ -63,10 +63,10 @@ class ParallelEqualsSequentialTest {
             List<PricingRequest> requests = buildMixedRequests(5_000);
             StringBuilder seqConcat = new StringBuilder(5_000 * 64);
             List<String> seqHashes = new ArrayList<>(5_000);
-            for (PricingRequest req : requests) {
-                String outHash = pricingService.priceNormalised(req).trace().outputHash();
+            for (int i = 0; i < requests.size(); i++) {
+                String outHash = pricingService.priceNormalised(requests.get(i)).trace().outputHash();
                 seqHashes.add(outHash);
-                seqConcat.append(outHash);
+                seqConcat.append(i).append(':').append(outHash).append('\n');
             }
             String expectedBatchHash = Sha256.hex(seqConcat.toString());
 
@@ -79,6 +79,68 @@ class ParallelEqualsSequentialTest {
                 assertThat(batchOutcome.results().get(i).priced().trace().outputHash())
                         .isEqualTo(seqHashes.get(i));
             }
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
+    @Test
+    void parallelBatchHashIncludesIndexAndErrorCodeForFailedItemsDeterministically() {
+        RequestNormaliser normaliser = new RequestNormaliser(null, NumericPolicy.DEFAULT, OracleMode.ALWAYS);
+        PricingService pricingService = new PricingService(
+                normaliser,
+                CalendarRegistry.defaultRegistry(),
+                Caffeine.newBuilder().maximumSize(50_000).build(),
+                new DualSolverOracle(),
+                new InMemoryTraceRepository(),
+                new InMemoryEventBus(),
+                new InMemoryEventBus(),
+                new SimpleMeterRegistry(),
+                false);
+        ExecutorService executor = new ThreadPoolExecutor(
+                2, 2, 0L, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(128));
+        try {
+            BatchPricingService batchService = new BatchPricingService(
+                    normaliser, pricingService, executor, new Semaphore(4), 10_000, 1, Duration.ofSeconds(30));
+
+            RequestNormaliser.RawTermSheet invalidTs = new RequestNormaliser.RawTermSheet(
+                    "FAIL-FIXED-AMORT", InstrumentType.FIXED, "USD", BigDecimal.valueOf(100),
+                    LocalDate.of(2020, 1, 15), LocalDate.of(2023, 1, 15),
+                    Frequency.ANNUAL,
+                    List.of(new RateStep(LocalDate.of(2020, 1, 15), new BigDecimal("0.05"))),
+                    DayCountConvention.THIRTY_360_US, BusinessDayConvention.UNADJUSTED,
+                    "WEEKENDS", false, StubRule.NONE,
+                    List.of(new com.yubi.bondengine.domain.model.AmortStep(
+                            LocalDate.of(2021, 1, 15), new BigDecimal("0.4"))),
+                    BigDecimal.valueOf(100), CouponRounding.NONE);
+            RequestNormaliser.RawPricingInput failInput = new RequestNormaliser.RawPricingInput(
+                    invalidTs, LocalDate.of(2020, 1, 15), 1, com.yubi.bondengine.domain.model.PricingMode.YIELD,
+                    new BigDecimal("0.05"), null, null, null, null, null, null, null, null, false, false);
+
+            RequestNormaliser.RawTermSheet validTs = new RequestNormaliser.RawTermSheet(
+                    "OK-FIXED", InstrumentType.FIXED, "USD", BigDecimal.valueOf(100),
+                    LocalDate.of(2020, 1, 15), LocalDate.of(2023, 1, 15),
+                    Frequency.ANNUAL,
+                    List.of(new RateStep(LocalDate.of(2020, 1, 15), new BigDecimal("0.05"))),
+                    DayCountConvention.THIRTY_360_US, BusinessDayConvention.UNADJUSTED,
+                    "WEEKENDS", false, StubRule.NONE, List.of(),
+                    BigDecimal.valueOf(100), CouponRounding.NONE);
+            RequestNormaliser.RawPricingInput okInput = new RequestNormaliser.RawPricingInput(
+                    validTs, LocalDate.of(2020, 1, 15), 1, com.yubi.bondengine.domain.model.PricingMode.YIELD,
+                    new BigDecimal("0.05"), null, null, null, null, null, null, null, null, false, false);
+
+            // All-failed batch
+            BatchPricingService.BatchOutcome allFailed = batchService.priceBatch(List.of(failInput, failInput));
+            assertThat(allFailed.succeeded()).isZero();
+            assertThat(allFailed.failed()).isEqualTo(2);
+            assertThat(allFailed.batchHash()).isEqualTo(Sha256.hex("0:ERR:VALIDATION_ERROR\n1:ERR:VALIDATION_ERROR\n"));
+
+            // Mixed batch
+            String okHash = pricingService.price(okInput).trace().outputHash();
+            BatchPricingService.BatchOutcome mixed = batchService.priceBatch(List.of(okInput, failInput));
+            assertThat(mixed.succeeded()).isEqualTo(1);
+            assertThat(mixed.failed()).isEqualTo(1);
+            assertThat(mixed.batchHash()).isEqualTo(Sha256.hex("0:" + okHash + "\n1:ERR:VALIDATION_ERROR\n"));
         } finally {
             executor.shutdownNow();
         }

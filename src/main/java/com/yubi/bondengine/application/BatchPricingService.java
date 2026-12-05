@@ -182,10 +182,16 @@ public class BatchPricingService {
             ItemOutcome item = outcomes[i];
             if (item.error() == null) {
                 succeeded++;
-                hashConcat.append(item.priced().trace().outputHash());
+                hashConcat.append(item.index())
+                        .append(':')
+                        .append(item.priced().trace().outputHash())
+                        .append('\n');
             } else {
                 failed++;
-                hashConcat.append("ERROR:").append(item.error().code().name());
+                hashConcat.append(item.index())
+                        .append(":ERR:")
+                        .append(item.error().code().name())
+                        .append('\n');
             }
         }
         String batchHash = Sha256.hex(hashConcat.toString());

@@ -89,5 +89,20 @@ class ErrorModelTest {
                         .content(oversized))
                 .andExpect(status().isPayloadTooLarge())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
+
+        // 400 VALIDATION_ERROR on /v1/replay when both or neither of inputHash and trace are provided
+        mockMvc.perform(post("/v1/replay")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code", is("VALIDATION_ERROR")));
+
+        mockMvc.perform(post("/v1/replay")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"inputHash\":\"abc\",\"trace\":{\"inputHash\":\"abc\"}}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code", is("VALIDATION_ERROR")));
     }
 }

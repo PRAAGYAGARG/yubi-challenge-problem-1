@@ -101,6 +101,7 @@ curl -s -X POST http://localhost:8080/v1/price \
 ```
 
 **Parallel Batch Pricing (`POST /v1/price/batch`):**
+Each item omits `null` fields (`response` on failure, `error` on success), and `batchHash` is the SHA-256 hex digest over UTF-8 lines in input index order: `"{index}:{outputHash}\n"` for succeeded items and `"{index}:ERR:{errorCode}\n"` for failed items.
 
 ```bash
 curl -s -X POST http://localhost:8080/v1/price/batch \
@@ -162,7 +163,7 @@ make mutation          # PIT mutation testing over domain.. packages
 ```
 
 Measured verification results:
-- **Unit, Property & ArchUnit Suite (`mvn -B clean verify`):** `88` tests run across JUnit 5, jqwik, and ArchUnit (`0` failures, `0` skipped, separate from the `3` Testcontainers integration suites under `-Pintegration`); **JaCoCo** overall instruction coverage `93.21%` (branch `78.22%`), `domain` instruction coverage `97.22%` (branch `88.25%`).
+- **Unit, Property & ArchUnit Suite (`mvn -B clean verify`):** `89` tests run across JUnit 5, jqwik, and ArchUnit (`0` failures, `0` skipped, separate from the `3` Testcontainers integration suites under `-Pintegration`); **JaCoCo** overall instruction coverage `93.21%` (branch `78.22%`), `domain` instruction coverage `97.22%` (branch `88.25%`).
 - **PIT Mutation Testing:** `794 / 1,046` (`76%`) domain mutations killed (`96%` mutated line coverage); `DualSolverOracle` achieves `23 / 23` (`100%`) killed with zero surviving comparison mutants.
 
 | Invariant | Description | Verified By |

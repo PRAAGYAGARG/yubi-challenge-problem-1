@@ -26,19 +26,19 @@ public final class PricingDtos {
 
     public record RateStepDto(
             @Schema(example = "2007-11-15") LocalDate effectiveFrom,
-            @Schema(example = "0.0575") BigDecimal rate) {
+            @Schema(type = "string", example = "0.0575") BigDecimal rate) {
     }
 
     public record AmortStepDto(
             @Schema(example = "2021-01-15") LocalDate date,
-            @Schema(example = "0.4") BigDecimal principalFraction) {
+            @Schema(type = "string", example = "0.4") BigDecimal principalFraction) {
     }
 
     public record TermSheetDto(
             @Schema(example = "EXCEL-PARITY-1") String instrumentId,
             @Schema(example = "FIXED") InstrumentType type,
             @Schema(example = "USD") String currency,
-            @Schema(example = "100") BigDecimal faceValue,
+            @Schema(type = "string", example = "100") BigDecimal faceValue,
             @Schema(example = "2007-11-15") LocalDate issueDate,
             @Schema(example = "2017-11-15") LocalDate maturityDate,
             @Schema(example = "SEMI_ANNUAL") Frequency couponFrequency,
@@ -48,20 +48,21 @@ public final class PricingDtos {
             @Schema(example = "WEEKENDS") String calendarId,
             @Schema(example = "false") Boolean endOfMonth,
             @Schema(example = "NONE") StubRule stubRule,
+            @Schema(description = "Amortization steps (required only for AMORTIZING instruments; omit otherwise)")
             List<AmortStepDto> amortization,
-            @Schema(example = "100") BigDecimal redemptionPercent,
+            @Schema(type = "string", example = "100") BigDecimal redemptionPercent,
             @Schema(example = "NONE") CouponRounding couponRounding) {
     }
 
     public record PricingInputDto(
             @Schema(example = "YIELD") PricingMode mode,
-            @Schema(example = "0.065") BigDecimal yield,
-            @Schema(example = "94.63436162") BigDecimal cleanPrice,
-            @Schema(example = "96.07186162") BigDecimal dirtyPrice,
-            @Schema(example = "INR-GSEC") String curveId,
-            @Schema(example = "latest") String snapshotId,
-            String feedId,
-            @Schema(example = "0") BigDecimal spreadBps) {
+            @Schema(type = "string", example = "0.065") BigDecimal yield,
+            @Schema(type = "string", nullable = true) BigDecimal cleanPrice,
+            @Schema(type = "string", nullable = true) BigDecimal dirtyPrice,
+            @Schema(nullable = true) String curveId,
+            @Schema(nullable = true) String snapshotId,
+            @Schema(nullable = true) String feedId,
+            @Schema(type = "string", nullable = true) BigDecimal spreadBps) {
     }
 
     public record OptionsDto(
@@ -81,71 +82,75 @@ public final class PricingDtos {
 
     public record ScheduleRequestDto(
             TermSheetDto termSheet,
-            @Schema(example = "2008-02-15") LocalDate settlementDate) {
+            @Schema(example = "2020-01-15") LocalDate settlementDate) {
     }
 
     public record CashflowDto(
-            int index,
-            LocalDate accrualStart,
-            LocalDate accrualEnd,
-            LocalDate paymentDate,
-            BigDecimal dcf,
-            BigDecimal rate,
-            BigDecimal outstandingStart,
-            BigDecimal couponAmount,
-            BigDecimal principalAmount,
-            BigDecimal totalCashflow,
-            Boolean remaining) {
+            @Schema(example = "1") int index,
+            @Schema(example = "2007-11-15") LocalDate accrualStart,
+            @Schema(example = "2008-05-15") LocalDate accrualEnd,
+            @Schema(example = "2008-05-15") LocalDate paymentDate,
+            @Schema(type = "string", example = "0.5") BigDecimal dcf,
+            @Schema(type = "string", example = "0.0575") BigDecimal rate,
+            @Schema(type = "string", example = "100") BigDecimal outstandingStart,
+            @Schema(type = "string", example = "2.875") BigDecimal couponAmount,
+            @Schema(type = "string", example = "0") BigDecimal principalAmount,
+            @Schema(type = "string", example = "2.875") BigDecimal totalCashflow,
+            @Schema(example = "true") Boolean remaining) {
     }
 
     public record ScheduleResponseDto(
+            @Schema(example = "8f4b2c1a9e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4e3d2c1b")
             String termSheetHash,
-            BigDecimal faceValue,
+            @Schema(type = "string", example = "100") BigDecimal faceValue,
             List<CashflowDto> cashflows) {
     }
 
     public record RiskDto(
-            BigDecimal modifiedDuration,
-            BigDecimal macaulayDuration,
-            BigDecimal convexity,
-            BigDecimal dv01) {
+            @Schema(type = "string", example = "7.1830360255") BigDecimal modifiedDuration,
+            @Schema(type = "string", example = "7.4164846964") BigDecimal macaulayDuration,
+            @Schema(type = "string", example = "64.8977445731") BigDecimal convexity,
+            @Schema(type = "string", example = "0.0690087643") BigDecimal dv01) {
     }
 
     public record SolverDto(
-            OracleVerdict verdict,
-            BigDecimal yield,
-            BigDecimal residual,
-            Tier tier) {
+            @Schema(example = "AGREE") OracleVerdict verdict,
+            @Schema(type = "string", example = "0.065") BigDecimal yield,
+            @Schema(type = "string", example = "0") BigDecimal residual,
+            @Schema(example = "EXACT") Tier tier) {
     }
 
     public record ResultDto(
-            LocalDate settlementDate,
-            Tier tier,
-            int compoundingFrequency,
-            BigDecimal outstandingAtSettlement,
-            BigDecimal yield,
-            BigDecimal cleanPrice,
-            BigDecimal dirtyPrice,
-            BigDecimal accruedInterest,
+            @Schema(example = "2008-02-15") LocalDate settlementDate,
+            @Schema(example = "EXACT") Tier tier,
+            @Schema(example = "2") int compoundingFrequency,
+            @Schema(type = "string", example = "100") BigDecimal outstandingAtSettlement,
+            @Schema(type = "string", example = "0.065") BigDecimal yield,
+            @Schema(type = "string", example = "94.6343616213") BigDecimal cleanPrice,
+            @Schema(type = "string", example = "96.0718616213") BigDecimal dirtyPrice,
+            @Schema(type = "string", example = "1.4375") BigDecimal accruedInterest,
             RiskDto risk,
             SolverDto solver,
             List<CashflowDto> cashflows) {
     }
 
     public record DiagnosticsDto(
-            long latencyMicros,
-            boolean tracePersisted,
-            boolean cacheHit,
-            boolean illConditioned) {
+            @Schema(example = "350") long latencyMicros,
+            @Schema(example = "true") boolean tracePersisted,
+            @Schema(example = "false") boolean cacheHit,
+            @Schema(example = "false") boolean illConditioned) {
     }
 
     public record PriceResponseDto(
-            String engineVersion,
+            @Schema(example = "1.0.0") String engineVersion,
+            @Schema(example = "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90")
             String inputHash,
+            @Schema(example = "b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1")
             String outputHash,
+            @Schema(example = "c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2")
             String traceHash,
             ResultDto result,
-            Map<String, Object> trace,
+            @Schema(type = "object", nullable = true) Map<String, Object> trace,
             DiagnosticsDto diagnostics) {
     }
 
@@ -154,16 +159,18 @@ public final class PricingDtos {
     }
 
     public record BatchItemDto(
-            int index,
-            PriceResponseDto response,
+            @Schema(example = "0") int index,
+            @Schema(nullable = true) PriceResponseDto response,
+            @Schema(implementation = AuxiliaryDtos.ProblemDetailDto.class, nullable = true)
             Map<String, Object> error) {
     }
 
     public record BatchResponseDto(
-            int count,
-            int succeeded,
-            int failed,
+            @Schema(example = "2") int count,
+            @Schema(example = "2") int succeeded,
+            @Schema(example = "0") int failed,
             List<BatchItemDto> results,
+            @Schema(example = "d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3")
             String batchHash) {
     }
 }

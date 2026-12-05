@@ -1,5 +1,6 @@
 package com.yubi.bondengine.adapter.rest;
 
+import com.yubi.bondengine.adapter.in.rest.SwaggerExamples;
 import com.yubi.bondengine.application.MarketDataService;
 import com.yubi.bondengine.domain.marketdata.MarketEvent;
 import com.yubi.bondengine.domain.model.EngineVersion;
@@ -65,16 +66,8 @@ class PricingApiTest {
                 .andExpect(jsonPath("$.cashflows", hasSize(20)))
                 .andExpect(jsonPath("$.cashflows[0].remaining", is(true)));
 
-        // 2. Price (YIELD) with trace
-        String priceReq = """
-                {
-                  "termSheet": %s,
-                  "settlementDate": "2008-02-15",
-                  "compoundingFrequency": 2,
-                  "pricing": {"mode": "YIELD", "yield": 0.065},
-                  "options": {"tier": "EXACT", "oracle": "ALWAYS", "includeTrace": true}
-                }
-                """.formatted(G1_TERMSHEET);
+        // 2. Price (YIELD) with trace + verify string decimals and idempotent hashes
+        String priceReq = SwaggerExamples.G1_YIELD_PRICE_REQ;
 
         MvcResult priceRes = mockMvc.perform(post("/v1/price")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -88,21 +81,37 @@ class PricingApiTest {
                 .andExpect(jsonPath("$.trace", notNullValue()))
                 .andReturn();
 
-        com.fasterxml.jackson.databind.JsonNode root =
-                new com.fasterxml.jackson.databind.ObjectMapper().readTree(priceRes.getResponse().getContentAsString());
+        MvcResult priceRes2 = mockMvc.perform(post("/v1/price")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(priceReq))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        com.fasterxml.jackson.databind.ObjectMapper om = new com.fasterxml.jackson.databind.ObjectMapper();
+        com.fasterxml.jackson.databind.JsonNode root = om.readTree(priceRes.getResponse().getContentAsString());
+        com.fasterxml.jackson.databind.JsonNode root2 = om.readTree(priceRes2.getResponse().getContentAsString());
+        org.assertj.core.api.Assertions.assertThat(root.get("result").get("cleanPrice").isTextual()).isTrue();
+        org.assertj.core.api.Assertions.assertThat(root.get("result").get("dirtyPrice").isTextual()).isTrue();
+        org.assertj.core.api.Assertions.assertThat(root.get("result").get("accruedInterest").isTextual()).isTrue();
+        org.assertj.core.api.Assertions.assertThat(root.get("inputHash")).isEqualTo(root2.get("inputHash"));
+        org.assertj.core.api.Assertions.assertThat(root.get("outputHash")).isEqualTo(root2.get("outputHash"));
         String inputHash = root.get("inputHash").asText();
 
-        // 3. Fetch trace + Replay by inputHash + Replay by trace body
+        // 3. Fetch trace + Replay by inputHash + Replay by trace body + omit null firstDiffPath
         MvcResult traceGet = mockMvc.perform(get("/v1/traces/" + inputHash))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.inputHash", is(inputHash)))
                 .andReturn();
 
-        mockMvc.perform(post("/v1/replay")
+        MvcResult replayHashRes = mockMvc.perform(post("/v1/replay")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"inputHash\":\"" + inputHash + "\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.outcome", is("MATCH")));
+                .andExpect(jsonPath("$.outcome", is("MATCH")))
+                .andExpect(jsonPath("$.firstDiffPath").doesNotExist())
+                .andReturn();
+        org.assertj.core.api.Assertions.assertThat(om.readTree(replayHashRes.getResponse().getContentAsString())
+                .has("firstDiffPath")).isFalse();
 
         mockMvc.perform(post("/v1/replay")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -110,14 +119,14 @@ class PricingApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.outcome", is("MATCH")));
 
-        // 4. Clean price -> Yield
-        String cleanReq = """
-                {
-                  "termSheet": %s,
-                  "settlementDate": "2008-02-15",
-                  "pricing": {"mode": "CLEAN_PRICE", "cleanPrice": "94.6343616213"}
-                }
-                """.formatted(G1_TERMSHEET);
+        mockMvc.perform(post("/v1/replay")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(SwaggerExamples.REPLAY_BY_TRACE_REQ))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.outcome", is("MATCH")));
+
+        // 4. Clean price -> Yield + G5 Amortizing Schedule & Dirty Price
+        String cleanReq = SwaggerExamples.G1_CLEAN_PRICE_REQ;
         mockMvc.perform(post("/v1/price")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(cleanReq))
@@ -125,15 +134,47 @@ class PricingApiTest {
                 .andExpect(jsonPath("$.result.yield", is("0.065")))
                 .andExpect(jsonPath("$.result.solver.verdict", is("AGREE")));
 
-        // 5. Batch
+        mockMvc.perform(post("/v1/schedule")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(SwaggerExamples.G5_SCHEDULE_REQ))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cashflows", hasSize(3)));
+
+        MvcResult g5Res = mockMvc.perform(post("/v1/price")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(SwaggerExamples.G5_AMORTIZING_PRICE_REQ))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result.dirtyPrice", is("98.369646882")))
+                .andReturn();
+        org.assertj.core.api.Assertions.assertThat(om.readTree(g5Res.getResponse().getContentAsString())
+                .get("result").get("dirtyPrice").isTextual()).isTrue();
+
+        // 5. Batch (valid example + non-null omission on mixed batch)
         mockMvc.perform(post("/v1/price/batch")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"items\":[" + priceReq + "," + cleanReq + "]}"))
+                        .content(SwaggerExamples.G1_BATCH_REQ))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.count", is(2)))
                 .andExpect(jsonPath("$.succeeded", is(2)))
                 .andExpect(jsonPath("$.failed", is(0)))
+                .andExpect(jsonPath("$.results[0].response", notNullValue()))
+                .andExpect(jsonPath("$.results[0].error").doesNotExist())
                 .andExpect(jsonPath("$.batchHash", notNullValue()));
+
+        String badItem = "{\"termSheet\":{\"instrumentId\":\"BAD\",\"type\":\"FIXED\",\"currency\":\"USD\","
+                + "\"faceValue\":\"100\",\"issueDate\":\"2020-01-15\",\"maturityDate\":\"2023-01-15\","
+                + "\"couponFrequency\":\"ANNUAL\",\"couponRates\":[{\"effectiveFrom\":\"2020-01-15\",\"rate\":\"0.05\"}],"
+                + "\"dayCount\":\"THIRTY_360_US\",\"amortization\":[{\"date\":\"2021-01-15\",\"principalFraction\":\"0.4\"}]},"
+                + "\"settlementDate\":\"2020-01-15\",\"pricing\":{\"mode\":\"YIELD\",\"yield\":\"0.05\"}}";
+        mockMvc.perform(post("/v1/price/batch")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"items\":[" + priceReq + "," + badItem + "]}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.succeeded", is(1)))
+                .andExpect(jsonPath("$.failed", is(1)))
+                .andExpect(jsonPath("$.results[0].error").doesNotExist())
+                .andExpect(jsonPath("$.results[1].response").doesNotExist())
+                .andExpect(jsonPath("$.results[1].error.code", is("VALIDATION_ERROR")));
 
         // 6. Elasticity
         String elasticityReq = """
@@ -181,9 +222,16 @@ class PricingApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.result.dirtyPrice", notNullValue()));
 
-        // 8. OpenAPI docs + Actuator health
+        // 8. OpenAPI docs + Actuator health + decimal string schema & error responses
         mockMvc.perform(get("/v3/api-docs"))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.components.schemas.TermSheetDto.properties.faceValue.type", is("string")))
+                .andExpect(jsonPath("$.components.schemas.ResultDto.properties.cleanPrice.type", is("string")))
+                .andExpect(jsonPath("$.components.schemas.ResultDto.properties.dirtyPrice.type", is("string")))
+                .andExpect(jsonPath("$.components.schemas.ResultDto.properties.compoundingFrequency.example", is(2)))
+                .andExpect(jsonPath("$.components.schemas.ProblemDetail").exists())
+                .andExpect(jsonPath("$.paths['/v1/price'].post.responses['422']").exists())
+                .andExpect(jsonPath("$.paths['/v1/price/batch'].post.requestBody.content['application/json'].examples").exists());
         mockMvc.perform(get("/actuator/health"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status", is("UP")));

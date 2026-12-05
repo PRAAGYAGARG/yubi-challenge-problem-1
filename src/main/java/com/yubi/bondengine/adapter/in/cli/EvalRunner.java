@@ -279,10 +279,10 @@ public class EvalRunner implements CommandLineRunner, ExitCodeGenerator {
         List<PricingRequest> fiveK = RandomPortfolio.enrichForThroughputMix(portfolio, 5_000, seed + 1L);
         StringBuilder seqHashBuilder = new StringBuilder(5_000 * 64);
         List<String> seqOutputHashes = new ArrayList<>(5_000);
-        for (PricingRequest req : fiveK) {
-            String h = pricingService.priceNormalised(req).trace().outputHash();
+        for (int i = 0; i < fiveK.size(); i++) {
+            String h = pricingService.priceNormalised(fiveK.get(i)).trace().outputHash();
             seqOutputHashes.add(h);
-            seqHashBuilder.append(h);
+            seqHashBuilder.append(i).append(':').append(h).append('\n');
         }
         String seqBatchHash = Sha256.hex(seqHashBuilder.toString());
         BatchPricingService.BatchOutcome batchOutcome = batchPricingService.priceNormalisedBatch(fiveK);

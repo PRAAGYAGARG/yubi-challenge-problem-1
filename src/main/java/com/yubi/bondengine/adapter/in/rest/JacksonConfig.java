@@ -1,5 +1,6 @@
 package com.yubi.bondengine.adapter.in.rest;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonParser;
@@ -44,6 +45,7 @@ public class JacksonConfig {
         });
         return builder -> builder
                 .factory(factory)
+                .serializationInclusion(JsonInclude.Include.NON_NULL)
                 .modulesToInstall(decimalModule)
                 .featuresToEnable(
                         DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS,
