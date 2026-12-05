@@ -258,10 +258,9 @@ All application properties and defaults in [`application.yml`](src/main/resource
 ├── docker-compose.yml           # postgres:16-alpine, kafka:3.9.1 KRaft, app, feed-sim
 ├── pom.xml                      # Strict Enforcer, JaCoCo, PIT, ArchUnit, Surefire/Failsafe config
 ├── docs/
-│   ├── AI_AUDIT_LOG.md          # Genuine AI-authored defects and fixes
 │   ├── BUILD_NOTES.md           # Dependency/version supply-chain decisions
 │   ├── DEPENDENCIES.md          # Locked runtime dependencies and licenses
-│   └── diagrams/                # PNG and SVG architecture diagrams
+│   └── diagrams/                # Architecture diagrams (PNG)
 ├── scripts/                     # check-structure.sh, check-words.sh, verify-stack.sh
 ├── src/main/
 │   ├── java/com/yubi/bondengine/
